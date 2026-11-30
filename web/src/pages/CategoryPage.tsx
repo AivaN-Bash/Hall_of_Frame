@@ -5,11 +5,13 @@ import { EntryFormDrawer } from "@/components/admin/EntryFormDrawer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EntryGridSkeleton } from "@/components/ui/skeleton";
 import { api, resolveAssetUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import type { Category, EntrySummary, Tag } from "@/lib/types";
+import type { Category, EntrySummary, Tag, Tier } from "@/lib/types";
 
 type SortOption = "rank" | "rating" | "newest";
+const TIERS: Tier[] = ["S", "A", "B", "C"];
 
 export default function CategoryPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -17,6 +19,7 @@ export default function CategoryPage() {
   const { isAdmin } = useAuth();
 
   const activeTag = searchParams.get("tag") || "";
+  const activeTier = (searchParams.get("tier") as Tier | null) || "";
   const [query, setQuery] = React.useState(searchParams.get("q") || "");
   const [sort, setSort] = React.useState<SortOption>(
     (searchParams.get("sort") as SortOption) || "rank",
@@ -30,7 +33,6 @@ export default function CategoryPage() {
   const [error, setError] = React.useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
 
-  // Load category metadata + unfiltered tags once per category slug
   const loadCategoryMeta = React.useCallback(async () => {
     if (!slug) return;
     const [cats, allInCat] = await Promise.all([
@@ -60,6 +62,7 @@ export default function CategoryPage() {
       const ents = await api.getEntries({
         category: slug,
         tag: activeTag || undefined,
+        tier: activeTier || undefined,
         q: query.trim() || undefined,
         sort,
       });
@@ -70,7 +73,7 @@ export default function CategoryPage() {
     } finally {
       setLoading(false);
     }
-  }, [slug, activeTag, query, sort]);
+  }, [slug, activeTag, activeTier, query, sort]);
 
   React.useEffect(() => {
     loadCategoryMeta().catch((e) => {
@@ -86,17 +89,21 @@ export default function CategoryPage() {
     return () => window.clearTimeout(timer);
   }, [loadFilteredEntries]);
 
-  const setTagFilter = (tagSlug: string) => {
+  const setParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
-    if (tagSlug) next.set("tag", tagSlug);
-    else next.delete("tag");
+    if (value) next.set(key, value);
+    else next.delete(key);
     setSearchParams(next, { replace: true });
   };
 
   const clearFilters = () => {
     setQuery("");
     setSort("rank");
-    setTagFilter("");
+    const next = new URLSearchParams(searchParams);
+    next.delete("tag");
+    next.delete("tier");
+    next.delete("q");
+    setSearchParams(next, { replace: true });
   };
 
   if (error && !category) {
@@ -107,7 +114,7 @@ export default function CategoryPage() {
     );
   }
 
-  const hasFilters = Boolean(activeTag || query.trim() || sort !== "rank");
+  const hasFilters = Boolean(activeTag || activeTier || query.trim() || sort !== "rank");
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -116,13 +123,23 @@ export default function CategoryPage() {
         <div>
           <Link
             to="/collections"
-            className="text-xs font-medium text-[var(--hof-muted)] hover:text-[var(--hof-text)]"
+            className="text-xs font-medium text-[var(--hof-muted)] transition-colors hover:text-[var(--hof-text)]"
           >
             &larr; All Collections
           </Link>
-          <h1 className="mt-2 font-display uppercase tracking-tight text-[var(--hof-text)]" style={{ fontSize: 'var(--hof-step-4)', lineHeight: 'var(--hof-leading-tight)' }}>
-            {category?.name || slug}
-          </h1>
+          <div className="mt-2 flex flex-wrap items-baseline gap-3">
+            <h1
+              className="font-display uppercase tracking-tight text-[var(--hof-text)]"
+              style={{ fontSize: "var(--hof-step-4)", lineHeight: "var(--hof-leading-tight)" }}
+            >
+              {category?.name || slug}
+            </h1>
+            {!loading && (
+              <span className="text-xs font-medium text-[var(--hof-muted)]">
+                ({entries.length} {entries.length === 1 ? "entry" : "entries"})
+              </span>
+            )}
+          </div>
         </div>
 
         {isAdmin && category && (
@@ -139,7 +156,7 @@ export default function CategoryPage() {
       </div>
 
       {/* Search & Sort Controls */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-sm">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--hof-muted)]" />
           <Input
@@ -161,23 +178,57 @@ export default function CategoryPage() {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <label
-            htmlFor="category-sort"
-            className="text-xs font-semibold uppercase tracking-wider text-[var(--hof-muted)]"
-          >
-            Sort
-          </label>
-          <select
-            id="category-sort"
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortOption)}
-            className="h-10 rounded-lg border border-[var(--hof-border-subtle)] bg-[var(--hof-card)] px-3 text-sm text-[var(--hof-text)] focus:border-[var(--hof-accent-light)] focus:outline-none"
-          >
-            <option value="rank">My Rank</option>
-            <option value="rating">Highest Rated</option>
-            <option value="newest">Newest</option>
-          </select>
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Tier Filter Pills */}
+          <div className="flex items-center gap-1" role="group" aria-label="Filter by tier">
+            <button
+              type="button"
+              onClick={() => setParam("tier", "")}
+              className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                !activeTier
+                  ? "border-[var(--hof-accent-light)] bg-[var(--hof-accent-deep)] text-[var(--hof-text)]"
+                  : "border-[var(--hof-border-subtle)] bg-[var(--hof-surface)] text-[var(--hof-muted)] hover:text-[var(--hof-text)]"
+              }`}
+            >
+              All
+            </button>
+            {TIERS.map((tier) => {
+              const selected = activeTier === tier;
+              return (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => setParam("tier", selected ? "" : tier)}
+                  className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                    selected
+                      ? "border-[var(--hof-accent-light)] bg-[var(--hof-accent-deep)] text-[var(--hof-text)]"
+                      : "border-[var(--hof-border-subtle)] bg-[var(--hof-surface)] text-[var(--hof-muted)] hover:text-[var(--hof-text)]"
+                  }`}
+                >
+                  {tier}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="category-sort"
+              className="text-xs font-semibold uppercase tracking-wider text-[var(--hof-muted)]"
+            >
+              Sort
+            </label>
+            <select
+              id="category-sort"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortOption)}
+              className="h-9 rounded-lg border border-[var(--hof-border-subtle)] bg-[var(--hof-card)] px-3 text-sm text-[var(--hof-text)] focus:border-[var(--hof-accent-light)] focus:outline-none"
+            >
+              <option value="rank">My Rank</option>
+              <option value="rating">Highest Rated</option>
+              <option value="newest">Newest</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -186,14 +237,14 @@ export default function CategoryPage() {
         <div className="mb-8 flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setTagFilter("")}
+            onClick={() => setParam("tag", "")}
             className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
               !activeTag
                 ? "border-[var(--hof-accent-light)] bg-[var(--hof-accent-deep)] text-[var(--hof-text)]"
                 : "border-[var(--hof-border-subtle)] bg-[var(--hof-surface)] text-[var(--hof-muted)] hover:text-[var(--hof-text)]"
             }`}
           >
-            All
+            All Tags
           </button>
           {allCategoryTags.map((tag) => {
             const selected = activeTag === tag.slug;
@@ -201,7 +252,7 @@ export default function CategoryPage() {
               <button
                 key={tag.id}
                 type="button"
-                onClick={() => setTagFilter(selected ? "" : tag.slug)}
+                onClick={() => setParam("tag", selected ? "" : tag.slug)}
                 className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                   selected
                     ? "border-[var(--hof-accent-light)] bg-[var(--hof-accent-deep)] text-[var(--hof-text)]"
@@ -217,9 +268,7 @@ export default function CategoryPage() {
 
       {/* Results */}
       {loading ? (
-        <div className="flex min-h-[30vh] items-center justify-center">
-          <p className="animate-pulse text-sm text-[var(--hof-muted)]">Loading entries...</p>
-        </div>
+        <EntryGridSkeleton count={8} />
       ) : entries.length === 0 ? (
         <div className="mx-auto max-w-md rounded-2xl border border-[var(--hof-border-subtle)] bg-[var(--hof-surface)] px-6 py-12 text-center">
           <p className="text-sm font-medium text-[var(--hof-text)]">
@@ -239,45 +288,67 @@ export default function CategoryPage() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {entries.map((entry) => (
-            <Link
-              key={entry.id}
-              to={`/entry/${entry.slug}`}
-              className="group overflow-hidden rounded-xl border border-[var(--hof-border-subtle)] bg-[var(--hof-card)] transition-colors hover:bg-[var(--hof-card-hover)]"
-            >
-              <div className="aspect-[3/2] w-full overflow-hidden bg-[var(--hof-shadow)]">
-                {entry.posterUrl ? (
-                  <img
-                    src={resolveAssetUrl(entry.posterUrl)}
-                    alt={entry.title}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="lazy"
+          {entries.map((entry) => {
+            const accent = entry.accentColor || "var(--hof-accent-light)";
+            return (
+              <Link
+                key={entry.id}
+                to={`/entry/${entry.slug}`}
+                style={{ ["--card-accent" as string]: accent }}
+                className="group relative overflow-hidden rounded-xl border border-[var(--hof-border-subtle)] bg-[var(--hof-card)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--card-accent)] hover:bg-[var(--hof-card-hover)] hover:shadow-lg hover:shadow-black/50"
+              >
+                <div className="relative aspect-[3/2] w-full overflow-hidden bg-[var(--hof-shadow)]">
+                  {entry.posterUrl ? (
+                    <img
+                      src={resolveAssetUrl(entry.posterUrl)}
+                      alt={entry.title}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--hof-surface)] to-[var(--hof-shadow)]">
+                      <span className="text-3xl font-bold text-[var(--hof-accent-deep)]">
+                        {entry.title.charAt(0)}
+                      </span>
+                    </div>
+                  )}
+                  <div
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-12 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{
+                      background: `linear-gradient(to top, color-mix(in srgb, ${accent} 32%, transparent), transparent)`,
+                    }}
                   />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--hof-surface)] to-[var(--hof-shadow)]">
-                    <span className="text-3xl font-bold text-[var(--hof-accent-deep)]">
-                      {entry.title.charAt(0)}
+                </div>
+                <div className="space-y-1.5 px-3 py-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="line-clamp-2 text-sm font-bold text-[var(--hof-text)] transition-colors group-hover:text-white">
+                      {entry.title}
                     </span>
+                    <Badge
+                      className="shrink-0 text-[10px]"
+                      style={{
+                        borderColor: accent,
+                        backgroundColor: `color-mix(in srgb, ${accent} 18%, transparent)`,
+                      }}
+                    >
+                      {entry.tier}
+                    </Badge>
                   </div>
-                )}
-              </div>
-              <div className="space-y-1.5 px-3 py-3">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="line-clamp-2 text-sm font-bold text-[var(--hof-text)]">
-                    {entry.title}
-                  </span>
-                  <Badge className="shrink-0 text-[10px]">{entry.tier}</Badge>
+                  <div className="flex items-center gap-2 text-[11px] text-[var(--hof-muted)]">
+                    {entry.releaseYear && <span>{entry.releaseYear}</span>}
+                    {entry.rating != null && (
+                      <span className="font-semibold" style={{ color: accent }}>
+                        · {entry.rating}/10
+                      </span>
+                    )}
+                  </div>
+                  {entry.tagline && (
+                    <p className="line-clamp-2 text-xs text-[var(--hof-muted)]">{entry.tagline}</p>
+                  )}
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-[var(--hof-muted)]">
-                  {entry.releaseYear && <span>{entry.releaseYear}</span>}
-                  {entry.rating != null && <span>· {entry.rating}/10</span>}
-                </div>
-                {entry.tagline && (
-                  <p className="line-clamp-2 text-xs text-[var(--hof-muted)]">{entry.tagline}</p>
-                )}
-              </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
       )}
 

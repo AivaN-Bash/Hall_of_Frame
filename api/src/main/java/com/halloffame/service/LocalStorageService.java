@@ -4,13 +4,18 @@ import com.halloffame.config.AppProperties;
 import com.halloffame.exception.BadRequestException;
 import com.halloffame.exception.ResourceNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import java.time.Duration;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -19,19 +24,40 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class LocalStorageService implements StorageService {
 
+    private static final Logger log = LoggerFactory.getLogger(LocalStorageService.class);
     private static final Pattern SAFE_FILENAME = Pattern.compile("^[a-f0-9-]+\\.(png|jpg|webp|gif)$");
 
     private final Path rootDir;
     private final long maxUploadBytes;
+    private final String supabaseUrl;
+    private final String supabaseServiceRoleKey;
+    private final String supabaseBucket;
+    private final HttpClient httpClient;
 
     public LocalStorageService(AppProperties properties) {
-        this.rootDir = Path.of(properties.storage().localDir()).toAbsolutePath().normalize();
-        this.maxUploadBytes = properties.storage().maxUploadBytes();
+        var storage = properties.storage();
+        this.rootDir = Path.of(storage.localDir()).toAbsolutePath().normalize();
+        this.maxUploadBytes = storage.maxUploadBytes();
+        this.supabaseUrl = storage.supabaseUrl() == null ? "" : storage.supabaseUrl().trim().replaceAll("/+$", "");
+        this.supabaseServiceRoleKey = storage.supabaseServiceRoleKey() == null ? "" : storage.supabaseServiceRoleKey().trim();
+        this.supabaseBucket = (storage.supabaseBucket() == null || storage.supabaseBucket().isBlank())
+            ? "posters"
+            : storage.supabaseBucket().trim();
+        this.httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .build();
         try {
             Files.createDirectories(this.rootDir);
         } catch (IOException e) {
             throw new IllegalStateException("Could not initialize upload directory", e);
         }
+        if (isSupabaseStorageEnabled()) {
+            log.info("Supabase Storage enabled for uploads (bucket={})", this.supabaseBucket);
+        }
+    }
+
+    private boolean isSupabaseStorageEnabled() {
+        return !supabaseUrl.isEmpty() && !supabaseServiceRoleKey.isEmpty();
     }
 
     @Override
@@ -43,32 +69,65 @@ public class LocalStorageService implements StorageService {
             throw new BadRequestException("Image exceeds maximum allowed size of " + (maxUploadBytes / (1024 * 1024)) + " MB.");
         }
 
-        byte[] header = new byte[12];
-        int read;
-        try (InputStream in = file.getInputStream()) {
-            read = in.readNBytes(header, 0, header.length);
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
         } catch (IOException e) {
             throw new BadRequestException("Failed to read uploaded file.");
         }
 
-        ImageFormat format = detectFormat(header, read);
+        ImageFormat format = detectFormat(bytes, Math.min(bytes.length, 12));
         if (format == null) {
             throw new BadRequestException("Only PNG, JPEG, WebP, and GIF images are allowed.");
         }
 
         String filename = UUID.randomUUID() + "." + format.ext();
+
+        if (isSupabaseStorageEnabled()) {
+            return uploadToSupabaseStorage(filename, bytes, format);
+        }
+
         Path target = rootDir.resolve(filename).normalize();
         if (!target.startsWith(rootDir)) {
             throw new BadRequestException("Invalid target path.");
         }
 
-        try (InputStream in = file.getInputStream()) {
-            Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+        try {
+            Files.write(target, bytes);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to store uploaded file.", e);
         }
 
-        return new StoredFile(filename, "/api/uploads/" + filename, format.mime(), file.getSize());
+        return new StoredFile(filename, "/api/uploads/" + filename, format.mime(), bytes.length);
+    }
+
+    private StoredFile uploadToSupabaseStorage(String filename, byte[] bytes, ImageFormat format) {
+        String uploadEndpoint = supabaseUrl + "/storage/v1/object/" + supabaseBucket + "/" + filename;
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(uploadEndpoint))
+            .timeout(Duration.ofSeconds(20))
+            .header("Authorization", "Bearer " + supabaseServiceRoleKey)
+            .header("apikey", supabaseServiceRoleKey)
+            .header("Content-Type", format.mime())
+            .header("x-upsert", "true")
+            .POST(HttpRequest.BodyPublishers.ofByteArray(bytes))
+            .build();
+
+        try {
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                log.error("Supabase Storage upload failed ({}): {}", response.statusCode(), response.body());
+                throw new IllegalStateException("Failed to upload image to Supabase Storage.");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Image upload to Supabase Storage was interrupted.", e);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to reach Supabase Storage.", e);
+        }
+
+        String publicUrl = supabaseUrl + "/storage/v1/object/public/" + supabaseBucket + "/" + filename;
+        return new StoredFile(filename, publicUrl, format.mime(), bytes.length);
     }
 
     @Override

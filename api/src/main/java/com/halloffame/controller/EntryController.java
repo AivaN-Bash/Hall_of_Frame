@@ -1,6 +1,7 @@
 package com.halloffame.controller;
 
 import com.halloffame.dto.EntryDto.*;
+import com.halloffame.entity.EntryEntity;
 import com.halloffame.service.EntryService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -23,9 +24,10 @@ public class EntryController {
         @RequestParam(required = false) String tag,
         @RequestParam(required = false) String q,
         @RequestParam(required = false, defaultValue = "rank") String sort,
-        @RequestParam(required = false) Boolean featured
+        @RequestParam(required = false) Boolean featured,
+        @RequestParam(required = false) EntryEntity.Tier tier
     ) {
-        return entryService.listEntries(category, tag, q, sort, featured);
+        return entryService.listEntries(category, tag, q, sort, featured, tier);
     }
 
     @GetMapping("/{slug}")

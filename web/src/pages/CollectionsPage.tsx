@@ -5,6 +5,7 @@ import GlassFolder, { HOF_FOLDER_ART, type FolderFile } from "@/components/home/
 import { EntryFormDrawer } from "@/components/admin/EntryFormDrawer";
 import { CategoryFormDrawer } from "@/components/admin/CategoryFormDrawer";
 import { Button } from "@/components/ui/button";
+import { FolderGridSkeleton } from "@/components/ui/skeleton";
 import { api, resolveAssetUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { Category } from "@/lib/types";
@@ -37,8 +38,12 @@ export default function CollectionsPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <p className="animate-pulse text-sm text-[var(--hof-muted)]">Loading collections...</p>
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="mb-12 flex flex-col items-center gap-3 text-center">
+          <div className="h-10 w-52 animate-pulse rounded-lg bg-[var(--hof-card)]" />
+          <div className="h-4 w-72 animate-pulse rounded-lg bg-[var(--hof-card)]" />
+        </div>
+        <FolderGridSkeleton count={3} />
       </div>
     );
   }

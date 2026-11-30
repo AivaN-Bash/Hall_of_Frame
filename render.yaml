@@ -1,9 +1,3 @@
-databases:
-  - name: hall-of-fame-db
-    plan: free
-    databaseName: hall_of_fame
-    user: hof_user
-
 services:
   - type: web
     name: hall-of-fame-api
@@ -13,26 +7,22 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/site
     envVars:
-      - key: PGHOST
-        fromDatabase:
-          name: hall-of-fame-db
-          property: host
-      - key: PGPORT
-        fromDatabase:
-          name: hall-of-fame-db
-          property: port
-      - key: PGDATABASE
-        fromDatabase:
-          name: hall-of-fame-db
-          property: database
-      - key: PGUSER
-        fromDatabase:
-          name: hall-of-fame-db
-          property: user
-      - key: PGPASSWORD
-        fromDatabase:
-          name: hall-of-fame-db
-          property: password
+      # Supabase PostgreSQL (Transaction Pooler recommended for Render/IPv4)
+      # Example: jdbc:postgresql://aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0
+      - key: DB_URL
+        sync: false
+      # Example: postgres.xrphdlmczlylxntyzivq
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Supabase Storage (permanent poster uploads in the "posters" bucket)
+      - key: SUPABASE_URL
+        value: https://xrphdlmczlylxntyzivq.supabase.co
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: posters
       - key: CORS_ALLOWED_ORIGIN
         value: https://web-two-theta-28.vercel.app
       - key: JWT_SECRET
@@ -41,5 +31,3 @@ services:
         value: admin
       - key: ADMIN_PASSWORD
         sync: false
-      - key: SPRING_PROFILES_ACTIVE
-        value: dev

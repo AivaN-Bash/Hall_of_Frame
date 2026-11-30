@@ -289,11 +289,13 @@ export function filterFallbackEntries(params?: {
   q?: string;
   sort?: string;
   featured?: boolean;
+  tier?: string;
 }): EntrySummary[] {
   let list = [...FALLBACK_ENTRIES];
   if (params?.category) list = list.filter((e) => e.categorySlug === params.category);
   if (params?.tag) list = list.filter((e) => e.tags.some((t) => t.slug === params.tag));
   if (params?.featured !== undefined) list = list.filter((e) => e.featured === params.featured);
+  if (params?.tier) list = list.filter((e) => e.tier === params.tier);
   if (params?.q?.trim()) {
     const q = params.q.trim().toLowerCase();
     list = list.filter(

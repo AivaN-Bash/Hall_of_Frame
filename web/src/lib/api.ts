@@ -135,6 +135,7 @@ export const api = {
     q?: string;
     sort?: string;
     featured?: boolean;
+    tier?: string;
   }) => {
     const qs = new URLSearchParams();
     if (params?.category) qs.set("category", params.category);
@@ -142,6 +143,7 @@ export const api = {
     if (params?.q) qs.set("q", params.q);
     if (params?.sort) qs.set("sort", params.sort);
     if (params?.featured !== undefined) qs.set("featured", String(params.featured));
+    if (params?.tier) qs.set("tier", params.tier);
     const query = qs.toString();
     return withFallback(
       () => request<EntrySummary[]>(`/api/entries${query ? `?${query}` : ""}`),

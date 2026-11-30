@@ -68,7 +68,8 @@ cd web && npm run build
   - Build command: `npm run build`, Output directory: `dist`
   - Set `VITE_API_BASE_URL` to your deployed API origin (e.g. `https://hall-of-fame-api.onrender.com`).
   - `web/vercel.json` handles React Router SPA rewrites.
-- **API (Render Blueprint via `render.yaml` or Docker):**
-  - Builds from `api/Dockerfile` and provisions PostgreSQL (`hall-of-fame-db`).
-  - Env vars: `PGHOST`/`PGPORT`/`PGDATABASE`/`PGUSER`/`PGPASSWORD` (or `DB_URL`/`DB_USERNAME`/`DB_PASSWORD`), `JWT_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `CORS_ALLOWED_ORIGIN` (comma-separated origins supported, e.g. `https://web-two-theta-28.vercel.app`).
-  - Use `SPRING_PROFILES_ACTIVE=dev` only if you want initial sample seed data populated; omit it in production for a clean database.
+- **API (Render Blueprint via `render.yaml` or Docker) + Supabase:**
+  - Database is hosted on **Supabase PostgreSQL** (`hall-of-fame` project, `xrphdlmczlylxntyzivq.supabase.co`) with Row Level Security enabled and a public `posters` Storage bucket.
+  - Set `DB_URL` to your Supabase Transaction Pooler JDBC URL (`jdbc:postgresql://aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0`), `DB_USERNAME` (`postgres.xrphdlmczlylxntyzivq`), and `DB_PASSWORD`.
+  - Set `SUPABASE_URL=https://xrphdlmczlylxntyzivq.supabase.co`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET=posters` so uploaded poster images persist permanently in Supabase Storage.
+  - Also set `JWT_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `CORS_ALLOWED_ORIGIN` (comma-separated origins supported, e.g. `https://web-two-theta-28.vercel.app`).

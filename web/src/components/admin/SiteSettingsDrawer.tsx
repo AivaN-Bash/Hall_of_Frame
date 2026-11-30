@@ -5,6 +5,7 @@ import { Drawer } from "./Drawer";
 import { ImageUploadField } from "./ImageUploadField";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 
 interface SiteSettingsDrawerProps {
   open: boolean;
@@ -21,6 +22,7 @@ export function SiteSettingsDrawer({
   focusSection = "hero",
 }: SiteSettingsDrawerProps) {
   const { site, refreshSite } = useSite();
+  const { toast } = useToast();
 
   const [siteName, setSiteName] = React.useState("");
   const [greeting, setGreeting] = React.useState("");
@@ -63,6 +65,7 @@ export function SiteSettingsDrawer({
         currentlyWatchingPlaying: currentlyWatchingPlaying.trim(),
       });
       await refreshSite();
+      toast("Site settings saved.");
       onClose();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to update site settings.");

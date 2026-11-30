@@ -6,6 +6,7 @@ import { Drawer } from "./Drawer";
 import { ImageUploadField } from "./ImageUploadField";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 
 interface EntryFormDrawerProps {
   open: boolean;
@@ -41,6 +42,7 @@ export function EntryFormDrawer({
   onSaved,
 }: EntryFormDrawerProps) {
   const { refreshSite } = useSite();
+  const { toast } = useToast();
   const isEditing = Boolean(entry);
 
   const [categoryId, setCategoryId] = React.useState<number>(0);
@@ -139,6 +141,7 @@ export function EntryFormDrawer({
         ? await api.updateEntry(entry.id, payload)
         : await api.createEntry(payload);
       await refreshSite();
+      toast(isEditing ? `Updated "${saved.title}".` : `Added "${saved.title}" to archive.`);
       onSaved(saved);
       onClose();
     } catch (err) {

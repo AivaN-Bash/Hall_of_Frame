@@ -4,6 +4,7 @@ import type { Category } from "@/lib/types";
 import { Drawer } from "./Drawer";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 
 interface CategoryFormDrawerProps {
   open: boolean;
@@ -19,6 +20,7 @@ export function CategoryFormDrawer({
   onSaved,
 }: CategoryFormDrawerProps) {
   const isEditing = Boolean(category);
+  const { toast } = useToast();
   const [name, setName] = React.useState("");
   const [sortOrder, setSortOrder] = React.useState("0");
   const [artSeed, setArtSeed] = React.useState("7");
@@ -53,6 +55,7 @@ export function CategoryFormDrawer({
         isEditing && category
           ? await api.updateCategory(category.id, payload)
           : await api.createCategory(payload);
+      toast(isEditing ? `Updated "${saved.name}".` : `Created "${saved.name}" collection.`);
       onSaved(saved);
       onClose();
     } catch (err) {

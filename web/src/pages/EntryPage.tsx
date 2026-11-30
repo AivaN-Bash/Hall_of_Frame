@@ -4,6 +4,8 @@ import { Pencil, Trash2 } from "lucide-react";
 import { EntryFormDrawer } from "@/components/admin/EntryFormDrawer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/components/ui/toast";
 import { api, resolveAssetUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useSite } from "@/lib/site";
@@ -14,6 +16,7 @@ export default function EntryPage() {
   const navigate = useNavigate();
   const { isAdmin } = useAuth();
   const { refreshSite } = useSite();
+  const { toast } = useToast();
 
   const [entry, setEntry] = React.useState<EntryDetail | null>(null);
   const [categories, setCategories] = React.useState<Category[]>([]);
@@ -59,6 +62,7 @@ export default function EntryPage() {
     try {
       await api.deleteEntry(entry.id);
       await refreshSite();
+      toast(`Deleted "${entry.title}".`);
       navigate(`/collections/${entry.categorySlug}`, { replace: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to delete entry");
@@ -68,8 +72,12 @@ export default function EntryPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <p className="animate-pulse text-[var(--hof-muted)]">Loading...</p>
+      <div className="mx-auto max-w-3xl space-y-6 px-4 py-12 sm:px-6">
+        <Skeleton className="mx-auto aspect-[3/2] max-w-lg rounded-xl" />
+        <Skeleton className="h-4 w-48" />
+        <Skeleton className="h-10 w-3/4" />
+        <Skeleton className="h-5 w-full" />
+        <Skeleton className="h-28 w-full" />
       </div>
     );
   }

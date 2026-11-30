@@ -43,7 +43,14 @@ public class EntryService {
     }
 
     @Transactional(readOnly = true)
-    public List<EntrySummary> listEntries(String categorySlug, String tagSlug, String q, String sort, Boolean featured) {
+    public List<EntrySummary> listEntries(
+        String categorySlug,
+        String tagSlug,
+        String q,
+        String sort,
+        Boolean featured,
+        EntryEntity.Tier tier
+    ) {
         Specification<EntryEntity> spec = (root, query, cb) -> {
             if (query != null && !Long.class.equals(query.getResultType())) {
                 root.fetch("category", JoinType.LEFT);
@@ -59,6 +66,9 @@ public class EntryService {
             }
             if (featured != null) {
                 predicates.add(cb.equal(root.get("featured"), featured));
+            }
+            if (tier != null) {
+                predicates.add(cb.equal(root.get("tier"), tier));
             }
             if (q != null && !q.isBlank()) {
                 String pattern = "%" + q.trim().toLowerCase(Locale.ROOT) + "%";

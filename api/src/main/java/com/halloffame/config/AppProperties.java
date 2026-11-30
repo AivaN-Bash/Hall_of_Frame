@@ -12,5 +12,11 @@ public record AppProperties(
     public record Cors(String allowedOrigin) {}
     public record Jwt(String secret, long expirySeconds) {}
     public record Admin(String username, String password) {}
-    public record Storage(String localDir, long maxUploadBytes) {}
+    public record Storage(
+        String localDir,
+        long maxUploadBytes,
+        String supabaseUrl,
+        String supabaseServiceRoleKey,
+        String supabaseBucket
+    ) {}
 }
