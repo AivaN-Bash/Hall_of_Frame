@@ -7,8 +7,8 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/site
     envVars:
-      # Supabase PostgreSQL (Transaction Pooler recommended for Render/IPv4)
-      # Example: jdbc:postgresql://aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0
+      # Supabase PostgreSQL (Session Pooler recommended for Render/IPv4 + Flyway)
+      # Example: jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require
       - key: DB_URL
         sync: false
       # Example: postgres.xrphdlmczlylxntyzivq

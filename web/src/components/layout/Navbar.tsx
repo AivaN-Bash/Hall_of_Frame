@@ -1,9 +1,11 @@
 import * as React from "react";
 import { Menu, Search, X } from "lucide-react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
 import { CommandSearch } from "@/components/layout/CommandSearch";
 import { RandomLetterSwap } from "@/components/ui/random-letter-swap";
 import { useAuth } from "@/lib/auth";
+import { APPLE_EASE, APPLE_SPRING, TriquetraMark } from "@/lib/motion";
 import { useSite } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -46,9 +48,10 @@ export function Navbar() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
             to="/"
-            className="text-sm font-bold tracking-[0.06em] uppercase text-[var(--hof-text)] transition-colors hover:text-[var(--hof-accent-light)]"
+            className="group inline-flex items-center gap-2 text-sm font-bold tracking-[0.08em] uppercase text-[var(--hof-text)] transition-colors hover:text-[var(--hof-accent-light)]"
           >
-            {siteName}
+            <TriquetraMark className="h-4 w-4 text-[var(--hof-accent-light)] transition-transform duration-700 ease-out group-hover:rotate-60" />
+            <span>{siteName}</span>
           </Link>
 
           {/* Desktop center links */}
@@ -60,19 +63,30 @@ export function Navbar() {
                 end={item.to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "relative py-1 text-sm font-medium transition-colors",
+                    "relative py-1.5 text-sm font-medium transition-colors",
                     isActive
-                      ? "text-[var(--hof-text)] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-[var(--hof-accent-light)]"
+                      ? "text-[var(--hof-text)]"
                       : "text-[var(--hof-muted)] hover:text-[var(--hof-text)]",
                   )
                 }
               >
-                <RandomLetterSwap
-                  label={item.label}
-                  staggerDuration={0.025}
-                  transition={{ duration: 0.6, type: "spring" }}
-                  className="cursor-pointer"
-                />
+                {({ isActive }) => (
+                  <>
+                    <RandomLetterSwap
+                      label={item.label}
+                      staggerDuration={0.025}
+                      transition={{ duration: 0.6, type: "spring" }}
+                      className="cursor-pointer"
+                    />
+                    {isActive && (
+                      <motion.span
+                        layoutId="navbar-active-indicator"
+                        transition={APPLE_SPRING}
+                        className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[var(--hof-accent-light)] shadow-[0_0_8px_var(--hof-accent-light)]"
+                      />
+                    )}
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -149,13 +163,18 @@ export function Navbar() {
         </div>
 
         {/* Mobile collapsible menu */}
-        {mobileOpen && (
-          <nav
-            id="mobile-nav-drawer"
-            aria-label="Mobile navigation"
-            className="border-t border-[var(--hof-border-subtle)] bg-[var(--hof-surface)] px-4 py-4 md:hidden"
-          >
-            <div className="flex flex-col gap-3">
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.nav
+              id="mobile-nav-drawer"
+              aria-label="Mobile navigation"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.28, ease: APPLE_EASE }}
+              className="overflow-hidden border-t border-[var(--hof-border-subtle)] bg-[var(--hof-surface)] px-4 md:hidden"
+            >
+              <div className="flex flex-col gap-3 py-4">
               {NAV_LINKS.map((item) => (
                 <NavLink
                   key={item.to}
@@ -203,9 +222,10 @@ export function Navbar() {
                   </Link>
                 )}
               </div>
-            </div>
-          </nav>
-        )}
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
       <CommandSearch open={searchOpen} onClose={() => setSearchOpen(false)} />

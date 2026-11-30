@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Pencil, Trash2 } from "lucide-react";
+import { motion } from "motion/react";
 import { EntryFormDrawer } from "@/components/admin/EntryFormDrawer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { api, resolveAssetUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { APPLE_EASE, Reveal } from "@/lib/motion";
 import { useSite } from "@/lib/site";
 import type { Category, EntryDetail } from "@/lib/types";
 
@@ -97,14 +99,29 @@ export default function EntryPage() {
       style={{ ["--entry-accent" as string]: accent }}
     >
       {/* Header */}
-      <header className="mb-10 space-y-4">
+      <header className="relative mb-10 space-y-4">
         {entry.posterUrl && (
-          <div className="mx-auto mb-6 aspect-[3/2] max-w-lg overflow-hidden rounded-xl border border-[var(--hof-border-subtle)]">
-            <img
-              src={resolveAssetUrl(entry.posterUrl)}
-              alt={entry.title}
-              className="h-full w-full object-cover"
+          <div className="relative mx-auto mb-7 max-w-lg">
+            {/* Ambient DARK-inspired accent aura behind poster */}
+            <div
+              className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl opacity-25 blur-3xl"
+              style={{
+                background: `radial-gradient(circle at 50% 50%, ${accent}, transparent 72%)`,
+              }}
+              aria-hidden="true"
             />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.65, ease: APPLE_EASE }}
+              className="aspect-[3/2] overflow-hidden rounded-xl border border-[var(--hof-border-subtle)] shadow-2xl shadow-black/70"
+            >
+              <img
+                src={resolveAssetUrl(entry.posterUrl)}
+                alt={entry.title}
+                className="h-full w-full object-cover"
+              />
+            </motion.div>
           </div>
         )}
 
@@ -192,38 +209,46 @@ export default function EntryPage() {
 
       {/* Body sections */}
       <div className="space-y-10">
-        <section>
-          <h2
-            className="section-label mb-3"
-            style={{ color: accent }}
-          >
-            Why it hooked me
-          </h2>
-          <div className="whitespace-pre-line text-[var(--hof-text-soft)]" style={{ fontSize: 'var(--hof-step-0)', lineHeight: 'var(--hof-leading-relaxed)' }}>
-            {entry.whyHooked}
-          </div>
-        </section>
+        <div className="hof-divider" />
 
-        {entry.favoriteMoment && (
-          <SpoilerSection
-            accent={accent}
-            title="Favorite moment"
-            content={entry.favoriteMoment}
-          />
-        )}
-
-        {entry.favoriteQuoteOrChar && (
+        <Reveal>
           <section>
             <h2
               className="section-label mb-3"
               style={{ color: accent }}
             >
-              Favorite character or quote
+              Why it hooked me
             </h2>
-            <p className="whitespace-pre-line text-[var(--hof-text-soft)]" style={{ fontSize: 'var(--hof-step-0)', lineHeight: 'var(--hof-leading-body)' }}>
-              {entry.favoriteQuoteOrChar}
-            </p>
+            <div className="whitespace-pre-line text-[var(--hof-text-soft)]" style={{ fontSize: 'var(--hof-step-0)', lineHeight: 'var(--hof-leading-relaxed)' }}>
+              {entry.whyHooked}
+            </div>
           </section>
+        </Reveal>
+
+        {entry.favoriteMoment && (
+          <Reveal delay={0.05}>
+            <SpoilerSection
+              accent={accent}
+              title="Favorite moment"
+              content={entry.favoriteMoment}
+            />
+          </Reveal>
+        )}
+
+        {entry.favoriteQuoteOrChar && (
+          <Reveal delay={0.08}>
+            <section>
+              <h2
+                className="section-label mb-3"
+                style={{ color: accent }}
+              >
+                Favorite character or quote
+              </h2>
+              <p className="whitespace-pre-line text-[var(--hof-text-soft)]" style={{ fontSize: 'var(--hof-step-0)', lineHeight: 'var(--hof-leading-body)' }}>
+                {entry.favoriteQuoteOrChar}
+              </p>
+            </section>
+          </Reveal>
         )}
 
         {/* Tags */}
@@ -341,23 +366,29 @@ function SpoilerSection({
       >
         {title} <span className="text-[var(--hof-muted)]">(spoiler)</span>
       </h2>
-      <div className="relative">
-        <div
-          className={`whitespace-pre-line text-[var(--hof-text-soft)] transition-[filter] duration-300 ${
-            revealed ? "" : "select-none blur-md"
-          }`}
-          style={{ fontSize: 'var(--hof-step-0)', lineHeight: 'var(--hof-leading-relaxed)' }}
+      <div className="relative overflow-hidden rounded-xl border border-[var(--hof-border-subtle)]/70 bg-[var(--hof-surface)]/55 p-4">
+        <motion.div
+          animate={{
+            filter: revealed ? "blur(0px)" : "blur(10px)",
+            opacity: revealed ? 1 : 0.55,
+            scale: revealed ? 1 : 0.99,
+          }}
+          transition={{ duration: 0.55, ease: APPLE_EASE }}
+          className={`whitespace-pre-line text-[var(--hof-text-soft)] ${revealed ? "" : "select-none"}`}
+          style={{ fontSize: "var(--hof-step-0)", lineHeight: "var(--hof-leading-relaxed)" }}
           aria-hidden={!revealed}
         >
           {content}
-        </div>
+        </motion.div>
         {!revealed && (
           <button
             type="button"
             onClick={() => setRevealed(true)}
-            className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-lg bg-[var(--hof-shadow)]/30 text-xs font-semibold uppercase tracking-wider text-[var(--hof-text)] backdrop-blur-sm"
+            className="absolute inset-0 flex cursor-pointer items-center justify-center bg-[var(--hof-shadow)]/35 backdrop-blur-[2px] transition-colors hover:bg-[var(--hof-shadow)]/20"
           >
-            Click to reveal
+            <span className="rounded-full border border-[var(--hof-accent)]/70 bg-[var(--hof-surface)]/90 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--hof-accent-light)] shadow-lg shadow-black/50">
+              Reveal Spoiler
+            </span>
           </button>
         )}
       </div>

@@ -1,11 +1,12 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Folder, Search, Sparkles, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { api, resolveAssetUrl } from "@/lib/api";
+import { TIERS } from "@/lib/constants";
+import { APPLE_EASE, APPLE_SPRING_GENTLE } from "@/lib/motion";
 import type { Category, EntrySummary, Tier } from "@/lib/types";
-
-const TIERS: Tier[] = ["S", "A", "B", "C"];
 
 interface CommandSearchProps {
   open: boolean;
@@ -121,19 +122,29 @@ export function CommandSearch({ open, onClose }: CommandSearchProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, items, activeIndex, onClose, selectItem]);
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-[12vh] backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Search archive"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--hof-accent)]/60 bg-[var(--hof-surface)] shadow-2xl shadow-black/70">
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: APPLE_EASE }}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-[12vh] backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search archive"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: -12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: -8 }}
+            transition={APPLE_SPRING_GENTLE}
+            className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--hof-accent)]/60 bg-[var(--hof-surface)]/95 shadow-2xl shadow-black/80 backdrop-blur-xl"
+          >
         {/* Search input */}
         <div className="flex items-center gap-3 border-b border-[var(--hof-border-subtle)] px-4 py-3.5">
           <Search className="h-4 w-4 shrink-0 text-[var(--hof-accent-light)]" />
@@ -321,7 +332,9 @@ export function CommandSearch({ open, onClose }: CommandSearchProps) {
           </div>
           <span>Global Archive Search</span>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

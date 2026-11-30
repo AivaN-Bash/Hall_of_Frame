@@ -1,10 +1,13 @@
 import "@/index.css";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Link, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-dom";
+import { AnimatePresence, MotionConfig } from "motion/react";
 import { AuthProvider } from "@/lib/auth";
 import { SiteProvider } from "@/lib/site";
+import { PageTransition } from "@/lib/motion";
 import { ToastProvider } from "@/components/ui/toast";
+import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
@@ -25,47 +28,63 @@ function RouteFallback() {
   );
 }
 
+function AnimatedRoutes() {
+  const location = useLocation();
+
+  return (
+    <Suspense fallback={<RouteFallback />}>
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<PageTransition><HomePage /></PageTransition>} />
+          <Route path="/collections" element={<PageTransition><CollectionsPage /></PageTransition>} />
+          <Route path="/collections/:slug" element={<PageTransition><CategoryPage /></PageTransition>} />
+          <Route path="/entry/:slug" element={<PageTransition><EntryPage /></PageTransition>} />
+          <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
+          <Route path="/login" element={<PageTransition><LoginPage /></PageTransition>} />
+          <Route path="/admin" element={<PageTransition><AdminPage /></PageTransition>} />
+          <Route
+            path="*"
+            element={
+              <PageTransition>
+                <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-4 text-center">
+                  <p className="text-sm text-[var(--hof-muted)]">Page not found.</p>
+                  <Link
+                    to="/"
+                    className="text-xs font-semibold uppercase tracking-wider text-[var(--hof-accent-light)] transition-colors hover:text-[var(--hof-text)]"
+                  >
+                    &larr; Back to Hall of Fame
+                  </Link>
+                </div>
+              </PageTransition>
+            }
+          />
+        </Routes>
+      </AnimatePresence>
+    </Suspense>
+  );
+}
+
 function App() {
   return (
-    <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <SiteProvider>
-            <div className="flex min-h-svh flex-col bg-[var(--hof-bg)]">
-              <Navbar />
-              <main className="flex-1">
-                <Suspense fallback={<RouteFallback />}>
-                  <Routes>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/collections" element={<CollectionsPage />} />
-                    <Route path="/collections/:slug" element={<CategoryPage />} />
-                    <Route path="/entry/:slug" element={<EntryPage />} />
-                    <Route path="/about" element={<AboutPage />} />
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route path="/admin" element={<AdminPage />} />
-                    <Route
-                      path="*"
-                      element={
-                        <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-4 text-center">
-                          <p className="text-sm text-[var(--hof-muted)]">Page not found.</p>
-                          <Link
-                            to="/"
-                            className="text-xs font-semibold uppercase tracking-wider text-[var(--hof-accent-light)] transition-colors hover:text-[var(--hof-text)]"
-                          >
-                            &larr; Back to Hall of Fame
-                          </Link>
-                        </div>
-                      }
-                    />
-                  </Routes>
-                </Suspense>
-              </main>
-              <Footer />
-            </div>
-          </SiteProvider>
-        </AuthProvider>
-      </ToastProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <ToastProvider>
+            <AuthProvider>
+              <SiteProvider>
+                <div className="flex min-h-svh flex-col bg-transparent">
+                  <Navbar />
+                  <main className="flex-1">
+                    <AnimatedRoutes />
+                  </main>
+                  <Footer />
+                </div>
+              </SiteProvider>
+            </AuthProvider>
+          </ToastProvider>
+        </BrowserRouter>
+      </MotionConfig>
+    </ErrorBoundary>
   );
 }
 

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { api, ApiError } from "@/lib/api";
+import { TIERS } from "@/lib/constants";
 import { useSite } from "@/lib/site";
 import type { Category, EntryDetail, Tier } from "@/lib/types";
 import { Drawer } from "./Drawer";
@@ -24,8 +25,6 @@ const ACCENT_TOKENS = [
   "--hof-muted",
   "--hof-accent",
 ];
-
-const TIERS: Tier[] = ["S", "A", "B", "C"];
 
 const TEXTAREA_CLASS =
   "w-full rounded-lg border border-[var(--hof-border-subtle)] bg-[var(--hof-card)] px-3 py-2 text-sm text-[var(--hof-text)] placeholder:text-[var(--hof-muted)] focus:border-[var(--hof-accent-light)] focus:outline-none";

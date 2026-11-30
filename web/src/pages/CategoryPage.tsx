@@ -2,16 +2,16 @@ import * as React from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Plus, Search, X } from "lucide-react";
 import { EntryFormDrawer } from "@/components/admin/EntryFormDrawer";
-import { Badge } from "@/components/ui/badge";
+import { EntryCard } from "@/components/entries/EntryCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EntryGridSkeleton } from "@/components/ui/skeleton";
-import { api, resolveAssetUrl } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { TIERS } from "@/lib/constants";
 import type { Category, EntrySummary, Tag, Tier } from "@/lib/types";
 
 type SortOption = "rank" | "rating" | "newest";
-const TIERS: Tier[] = ["S", "A", "B", "C"];
 
 export default function CategoryPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -288,67 +288,9 @@ export default function CategoryPage() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {entries.map((entry) => {
-            const accent = entry.accentColor || "var(--hof-accent-light)";
-            return (
-              <Link
-                key={entry.id}
-                to={`/entry/${entry.slug}`}
-                style={{ ["--card-accent" as string]: accent }}
-                className="group relative overflow-hidden rounded-xl border border-[var(--hof-border-subtle)] bg-[var(--hof-card)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--card-accent)] hover:bg-[var(--hof-card-hover)] hover:shadow-lg hover:shadow-black/50"
-              >
-                <div className="relative aspect-[3/2] w-full overflow-hidden bg-[var(--hof-shadow)]">
-                  {entry.posterUrl ? (
-                    <img
-                      src={resolveAssetUrl(entry.posterUrl)}
-                      alt={entry.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--hof-surface)] to-[var(--hof-shadow)]">
-                      <span className="text-3xl font-bold text-[var(--hof-accent-deep)]">
-                        {entry.title.charAt(0)}
-                      </span>
-                    </div>
-                  )}
-                  <div
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-12 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    style={{
-                      background: `linear-gradient(to top, color-mix(in srgb, ${accent} 32%, transparent), transparent)`,
-                    }}
-                  />
-                </div>
-                <div className="space-y-1.5 px-3 py-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="line-clamp-2 text-sm font-bold text-[var(--hof-text)] transition-colors group-hover:text-white">
-                      {entry.title}
-                    </span>
-                    <Badge
-                      className="shrink-0 text-[10px]"
-                      style={{
-                        borderColor: accent,
-                        backgroundColor: `color-mix(in srgb, ${accent} 18%, transparent)`,
-                      }}
-                    >
-                      {entry.tier}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-2 text-[11px] text-[var(--hof-muted)]">
-                    {entry.releaseYear && <span>{entry.releaseYear}</span>}
-                    {entry.rating != null && (
-                      <span className="font-semibold" style={{ color: accent }}>
-                        · {entry.rating}/10
-                      </span>
-                    )}
-                  </div>
-                  {entry.tagline && (
-                    <p className="line-clamp-2 text-xs text-[var(--hof-muted)]">{entry.tagline}</p>
-                  )}
-                </div>
-              </Link>
-            );
-          })}
+          {entries.map((entry, idx) => (
+            <EntryCard key={entry.id} entry={entry} index={idx} />
+          ))}
         </div>
       )}
 
