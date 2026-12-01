@@ -6,12 +6,15 @@ import GlassFolder, { HOF_FOLDER_ART, type FolderFile } from "@/components/home/
 import { EntryFormDrawer } from "@/components/admin/EntryFormDrawer";
 import { CategoryFormDrawer } from "@/components/admin/CategoryFormDrawer";
 import { SiteSettingsDrawer } from "@/components/admin/SiteSettingsDrawer";
+import { EntryCard } from "@/components/entries/EntryCard";
 import { Button } from "@/components/ui/button";
 import { api, resolveAssetUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { rankHeroSlug, resolveHeroGradient } from "@/lib/constants";
+import { resolveHeroGradient } from "@/lib/constants";
 import { useSite } from "@/lib/site";
 import type { Category, EntrySummary } from "@/lib/types";
+
+type HomeSort = "rating" | "newest" | "release";
 
 export default function HomePage() {
   const { site, loading: siteLoading } = useSite();
@@ -26,12 +29,13 @@ export default function HomePage() {
   const [entryDrawerCatId, setEntryDrawerCatId] = React.useState<number | undefined>();
   const [catDrawerOpen, setCatDrawerOpen] = React.useState(false);
   const [siteDrawerOpen, setSiteDrawerOpen] = React.useState(false);
+  const [showcaseSort, setShowcaseSort] = React.useState<HomeSort>("rating");
 
   const loadData = React.useCallback(async () => {
     try {
       const [cats, allEntries] = await Promise.all([
         api.getCategories(),
-        api.getEntries({ sort: "rank" }),
+        api.getEntries({ sort: "rating" }),
       ]);
       setCategories(cats);
       setEntries(allEntries);
@@ -47,20 +51,48 @@ export default function HomePage() {
     void loadData();
   }, [loadData]);
 
+  // Top entries sorted strictly by highest rating descending (#1..#6 fill the closing grid)
+  const topRatedEntries = React.useMemo(() => {
+    return [...entries].sort(
+      (a, b) =>
+        (b.rating ?? -1) - (a.rating ?? -1) ||
+        (b.releaseYear ?? 0) - (a.releaseYear ?? 0) ||
+        a.id - b.id,
+    );
+  }, [entries]);
+
   const heroProjects: HelixProject[] = React.useMemo(() => {
-    const featured = entries.filter((e) => e.featured);
-    const nonFeatured = entries.filter((e) => !e.featured);
-    const ordered = [...featured, ...nonFeatured]
-      .sort((a, b) => rankHeroSlug(a.slug) - rankHeroSlug(b.slug))
-      .slice(0, 12);
-    return ordered.map((e) => ({
+    return topRatedEntries.slice(0, 12).map((e, idx) => ({
       src: resolveAssetUrl(e.posterUrl),
       title: e.title,
       href: `/entry/${e.slug}`,
       accent: e.accentColor || undefined,
       gradient: resolveHeroGradient(e.slug),
+      rank: idx + 1,
+      rating: e.rating,
     }));
-  }, [entries]);
+  }, [topRatedEntries]);
+
+  const showcaseEntries = React.useMemo(() => {
+    const list = [...entries];
+    if (showcaseSort === "newest") {
+      list.sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id - a.id,
+      );
+    } else if (showcaseSort === "release") {
+      list.sort(
+        (a, b) =>
+          (b.releaseYear ?? 0) - (a.releaseYear ?? 0) || (b.rating ?? -1) - (a.rating ?? -1),
+      );
+    } else {
+      list.sort(
+        (a, b) =>
+          (b.rating ?? -1) - (a.rating ?? -1) || (b.releaseYear ?? 0) - (a.releaseYear ?? 0),
+      );
+    }
+    return list.slice(0, 8);
+  }, [entries, showcaseSort]);
 
   if (loading || siteLoading) {
     return (
@@ -98,6 +130,64 @@ export default function HomePage() {
         background="var(--hof-bg)"
         foreground="var(--hof-text)"
       />
+
+      {/* Top Archive Filterable Strip */}
+      {entries.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--hof-border-subtle)] pb-4">
+            <div>
+              <h2
+                className="font-display uppercase tracking-normal text-[var(--hof-text)]"
+                style={{ fontSize: "var(--hof-step-3)", lineHeight: "var(--hof-leading-tight)" }}
+              >
+                {showcaseSort === "rating"
+                  ? "Highest Rated"
+                  : showcaseSort === "newest"
+                    ? "Recently Added"
+                    : "By Release Year"}
+              </h2>
+              <p
+                className="mt-1 text-[var(--hof-muted)]"
+                style={{ fontSize: "var(--hof-step--1)", lineHeight: "var(--hof-leading-body)" }}
+              >
+                Auto-ranked from your highest scores — switch views anytime.
+              </p>
+            </div>
+            <div
+              className="inline-flex rounded-xl border border-[var(--hof-border-subtle)] bg-[var(--hof-surface)] p-1"
+              role="group"
+              aria-label="Sort archive"
+            >
+              {(
+                [
+                  ["rating", "Top Rated"],
+                  ["newest", "Date Added"],
+                  ["release", "Release Year"],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setShowcaseSort(key)}
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                    showcaseSort === key
+                      ? "bg-[var(--hof-accent-deep)] text-[var(--hof-text)] shadow-sm"
+                      : "text-[var(--hof-muted)] hover:text-[var(--hof-text)]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {showcaseEntries.map((entry, idx) => (
+              <EntryCard key={entry.id} entry={entry} index={idx} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Collections Section */}
       <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">

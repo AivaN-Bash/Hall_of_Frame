@@ -117,3 +117,30 @@ export function blankToNull(value: unknown): string | null {
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
 }
+
+/**
+ * Normalizes ratings from either 0–10 (e.g. 9.5) or 0–100 (e.g. 95 -> 9.5).
+ */
+export function normalizeRating(raw: unknown): number | null {
+  if (raw === null || raw === undefined || raw === "") return null;
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return null;
+  const scaled = num > 10 ? num / 10 : num;
+  const clamped = Math.max(0, Math.min(10, scaled));
+  return Math.round(clamped * 10) / 10;
+}
+
+/**
+ * Auto-calculates Tier from rating:
+ * 9.0–10.0 (90+) -> S, 8.0–8.9 (80–89) -> A, 7.0–7.9 (70–79) -> B, <7.0 -> C.
+ */
+export function tierFromRating(
+  rating: number | null,
+  fallback: "S" | "A" | "B" | "C" = "A",
+): "S" | "A" | "B" | "C" {
+  if (rating === null) return fallback;
+  if (rating >= 9.0) return "S";
+  if (rating >= 8.0) return "A";
+  if (rating >= 7.0) return "B";
+  return "C";
+}

@@ -1,10 +1,11 @@
 import * as React from "react";
 import { api, ApiError } from "@/lib/api";
-import { TIERS } from "@/lib/constants";
+import { normalizeRating, tierFromRating, TIERS } from "@/lib/constants";
 import { useSite } from "@/lib/site";
 import type { Category, EntryDetail, Tier } from "@/lib/types";
 import { Drawer } from "./Drawer";
 import { ImageUploadField } from "./ImageUploadField";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
@@ -50,14 +51,13 @@ export function EntryFormDrawer({
   const [posterUrl, setPosterUrl] = React.useState("");
   const [accentColor, setAccentColor] = React.useState("");
   const [tagline, setTagline] = React.useState("");
-  const [rating, setRating] = React.useState("");
-  const [tier, setTier] = React.useState<Tier>("S");
+  const [rating, setRating] = React.useState("9.0");
+  const [manualTier, setManualTier] = React.useState<Tier>("S");
   const [whyHooked, setWhyHooked] = React.useState("");
   const [favoriteMoment, setFavoriteMoment] = React.useState("");
   const [favoriteQuoteOrChar, setFavoriteQuoteOrChar] = React.useState("");
   const [tagsText, setTagsText] = React.useState("");
   const [featured, setFeatured] = React.useState(false);
-  const [rankOrder, setRankOrder] = React.useState("0");
 
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -73,13 +73,12 @@ export function EntryFormDrawer({
       setAccentColor(entry.accentColor || "");
       setTagline(entry.tagline || "");
       setRating(entry.rating !== null ? String(entry.rating) : "");
-      setTier(entry.tier);
+      setManualTier(entry.tier);
       setWhyHooked(entry.whyHooked);
       setFavoriteMoment(entry.favoriteMoment || "");
       setFavoriteQuoteOrChar(entry.favoriteQuoteOrChar || "");
       setTagsText(entry.tags.map((t) => t.name).join(", "));
       setFeatured(entry.featured);
-      setRankOrder(String(entry.rankOrder));
     } else {
       setCategoryId(initialCategoryId || categories[0]?.id || 0);
       setTitle("");
@@ -88,18 +87,20 @@ export function EntryFormDrawer({
       const defaultAccent = getComputedStyle(document.documentElement)
         .getPropertyValue("--hof-accent-light")
         .trim();
-      setAccentColor(defaultAccent || "");
+      setAccentColor(defaultAccent || "#e0a82e");
       setTagline("");
-      setRating("");
-      setTier("S");
+      setRating("9.0");
+      setManualTier("S");
       setWhyHooked("");
       setFavoriteMoment("");
       setFavoriteQuoteOrChar("");
       setTagsText("");
       setFeatured(false);
-      setRankOrder("0");
     }
   }, [open, entry, initialCategoryId, categories]);
+
+  const normalizedRating = normalizeRating(rating);
+  const computedTier = tierFromRating(normalizedRating, manualTier);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,8 +112,6 @@ export function EntryFormDrawer({
     setError(null);
 
     const parsedYear = releaseYear.trim() ? Number(releaseYear) : null;
-    const parsedRating = rating.trim() ? Number(rating) : null;
-    const parsedRank = rankOrder.trim() ? Number(rankOrder) : 0;
     const tags = tagsText
       .split(",")
       .map((s) => s.trim())
@@ -125,22 +124,27 @@ export function EntryFormDrawer({
       posterUrl: posterUrl.trim() || null,
       accentColor: accentColor.trim() || null,
       tagline: tagline.trim() || null,
-      rating: parsedRating,
-      tier,
+      rating: normalizedRating,
+      tier: computedTier,
       whyHooked: whyHooked.trim(),
       favoriteMoment: favoriteMoment.trim() || null,
       favoriteQuoteOrChar: favoriteQuoteOrChar.trim() || null,
       featured,
-      rankOrder: Number.isFinite(parsedRank) ? parsedRank : 0,
+      rankOrder: entry?.rankOrder ?? 0,
       tags,
     };
 
     try {
-      const saved = isEditing && entry
-        ? await api.updateEntry(entry.id, payload)
-        : await api.createEntry(payload);
+      const saved =
+        isEditing && entry
+          ? await api.updateEntry(entry.id, payload)
+          : await api.createEntry(payload);
       await refreshSite();
-      toast(isEditing ? `Updated "${saved.title}".` : `Added "${saved.title}" to archive.`);
+      toast(
+        isEditing
+          ? `Updated "${saved.title}" (#${saved.rankOrder} · Tier ${saved.tier}).`
+          : `Added "${saved.title}" (#${saved.rankOrder} · Tier ${saved.tier}).`,
+      );
       onSaved(saved);
       onClose();
     } catch (err) {
@@ -162,7 +166,7 @@ export function EntryFormDrawer({
       open={open}
       onClose={onClose}
       title={isEditing ? `Edit "${entry?.title}"` : "New Entry"}
-      description="Changes appear on the public site immediately."
+      description="Rank and tier update automatically from your score."
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
@@ -186,7 +190,7 @@ export function EntryFormDrawer({
 
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--hof-text-soft)]">
-              Category *
+              Collection *
             </label>
             <select
               value={categoryId}
@@ -204,7 +208,7 @@ export function EntryFormDrawer({
 
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--hof-text-soft)]">
-              Year
+              Release Year
             </label>
             <Input
               type="number"
@@ -215,38 +219,74 @@ export function EntryFormDrawer({
               placeholder="2017"
             />
           </div>
+        </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--hof-text-soft)]">
-              Tier *
+        {/* Effortless Rating Slider + Auto-Tier */}
+        <div className="space-y-3 rounded-xl border border-[var(--hof-border-subtle)] bg-[var(--hof-card)]/60 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[var(--hof-text-soft)]">
+              Score (0–10 or 0–100)
             </label>
-            <select
-              value={tier}
-              onChange={(e) => setTier(e.target.value as Tier)}
-              className={SELECT_CLASS}
-            >
-              {TIERS.map((t) => (
-                <option key={t} value={t}>
-                  Tier {t}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-[var(--hof-muted)]">Auto-Tier</span>
+              <Badge className="border-[var(--hof-accent-light)] bg-[var(--hof-accent-deep)] text-[var(--hof-accent-light)]">
+                Tier {computedTier}
+              </Badge>
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--hof-text-soft)]">
-              Rating (0–10)
-            </label>
+          <div className="flex items-center gap-3">
+            <input
+              type="range"
+              min={0}
+              max={10}
+              step={0.1}
+              value={normalizedRating ?? 0}
+              onChange={(e) => setRating(e.target.value)}
+              className="h-2 flex-1 cursor-pointer accent-[var(--hof-accent-light)]"
+              aria-label="Rating slider"
+            />
             <Input
               type="number"
               step="0.1"
               min={0}
-              max={10}
+              max={100}
               value={rating}
               onChange={(e) => setRating(e.target.value)}
-              placeholder="9.8"
+              placeholder="9.5"
+              className="w-20 text-center font-semibold"
+              aria-label="Rating value"
             />
           </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--hof-muted)]">
+            <span>90+ S · 80–89 A · 70–79 B · ≤69 C</span>
+            {normalizedRating !== null && Number(rating) > 10 && (
+              <span className="text-[var(--hof-accent-light)]">
+                Converted to {normalizedRating.toFixed(1)}/10
+              </span>
+            )}
+          </div>
+
+          {normalizedRating === null && (
+            <div className="flex items-center gap-2 pt-1">
+              <span className="text-[11px] text-[var(--hof-muted)]">Manual tier (no score):</span>
+              {TIERS.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setManualTier(t)}
+                  className={`cursor-pointer rounded-md border px-2 py-0.5 text-xs font-semibold ${
+                    manualTier === t
+                      ? "border-[var(--hof-accent-light)] bg-[var(--hof-accent-deep)] text-[var(--hof-text)]"
+                      : "border-[var(--hof-border-subtle)] text-[var(--hof-muted)]"
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <ImageUploadField
@@ -263,7 +303,7 @@ export function EntryFormDrawer({
             <Input
               value={accentColor}
               onChange={(e) => setAccentColor(e.target.value)}
-              placeholder="#a678a2"
+              placeholder="#e0a82e"
               className="w-32 font-mono text-xs"
             />
             {ACCENT_TOKENS.map((token) => (
@@ -277,7 +317,7 @@ export function EntryFormDrawer({
                     .trim();
                   if (val) setAccentColor(val);
                 }}
-                className="h-7 w-7 rounded-full border border-[var(--hof-border-subtle)] transition-transform hover:scale-110"
+                className="h-7 w-7 cursor-pointer rounded-full border border-[var(--hof-border-subtle)] transition-transform hover:scale-110"
                 style={{ backgroundColor: `var(${token})` }}
                 aria-label={`Use palette color ${token}`}
               />
@@ -336,8 +376,8 @@ export function EntryFormDrawer({
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5 sm:col-span-2">
+        <div className="space-y-3">
+          <div className="space-y-1.5">
             <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--hof-text-soft)]">
               Tags (comma-separated)
             </label>
@@ -348,26 +388,14 @@ export function EntryFormDrawer({
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--hof-text-soft)]">
-              Rank order
-            </label>
-            <Input
-              type="number"
-              min={0}
-              value={rankOrder}
-              onChange={(e) => setRankOrder(e.target.value)}
-            />
-          </div>
-
-          <label className="flex cursor-pointer items-center gap-2.5 self-end pb-2 text-sm text-[var(--hof-text)]">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[var(--hof-text)]">
             <input
               type="checkbox"
               checked={featured}
               onChange={(e) => setFeatured(e.target.checked)}
               className="h-4 w-4 accent-[var(--hof-accent-light)]"
             />
-            Featured in Hero grid
+            Mark as Featured highlight
           </label>
         </div>
 

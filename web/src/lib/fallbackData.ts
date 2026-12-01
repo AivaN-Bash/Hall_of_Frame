@@ -306,11 +306,13 @@ export function filterFallbackEntries(params?: {
     );
   }
   if (params?.sort === "rating") {
-    list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+    list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.releaseYear ?? 0) - (a.releaseYear ?? 0));
+  } else if (params?.sort === "release") {
+    list.sort((a, b) => (b.releaseYear ?? 0) - (a.releaseYear ?? 0) || (b.rating ?? 0) - (a.rating ?? 0));
   } else if (params?.sort === "newest") {
     list.sort((a, b) => b.id - a.id);
   } else {
-    list.sort((a, b) => a.rankOrder - b.rankOrder || a.id - b.id);
+    list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || a.rankOrder - b.rankOrder || a.id - b.id);
   }
   return list;
 }

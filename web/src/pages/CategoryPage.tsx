@@ -11,7 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { TIERS } from "@/lib/constants";
 import type { Category, EntrySummary, Tag, Tier } from "@/lib/types";
 
-type SortOption = "rank" | "rating" | "newest";
+type SortOption = "rating" | "newest" | "release" | "rank";
 
 export default function CategoryPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -22,7 +22,7 @@ export default function CategoryPage() {
   const activeTier = (searchParams.get("tier") as Tier | null) || "";
   const [query, setQuery] = React.useState(searchParams.get("q") || "");
   const [sort, setSort] = React.useState<SortOption>(
-    (searchParams.get("sort") as SortOption) || "rank",
+    (searchParams.get("sort") as SortOption) || "rating",
   );
 
   const [categories, setCategories] = React.useState<Category[]>([]);
@@ -224,9 +224,10 @@ export default function CategoryPage() {
               onChange={(e) => setSort(e.target.value as SortOption)}
               className="h-9 rounded-lg border border-[var(--hof-border-subtle)] bg-[var(--hof-card)] px-3 text-sm text-[var(--hof-text)] focus:border-[var(--hof-accent-light)] focus:outline-none"
             >
-              <option value="rank">My Rank</option>
               <option value="rating">Highest Rated</option>
-              <option value="newest">Newest</option>
+              <option value="newest">Date Added</option>
+              <option value="release">Release Year</option>
+              <option value="rank">Rank Order</option>
             </select>
           </div>
         </div>

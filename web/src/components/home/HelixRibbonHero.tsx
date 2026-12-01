@@ -19,6 +19,10 @@ export type HelixProject = {
   accent?: string;
   /** Authentic multi-stop CSS gradient based on the show/film/game palette. */
   gradient?: string;
+  /** 1-based rank badge shown in the Top 6 closing grid. */
+  rank?: number;
+  /** Optional rating (0–10) shown beside the rank badge. */
+  rating?: number | null;
 };
 
 export interface HelixRibbonHeroProps {
@@ -741,7 +745,7 @@ export default function HelixRibbonHero({
           {tiles.map((pr, i) => {
             const cardContent = (
               <>
-                <div className="hrh-card-img">
+                <div className="hrh-card-img relative">
                   <img
                     src={pr.src}
                     alt={pr.title}
@@ -751,6 +755,14 @@ export default function HelixRibbonHero({
                     loading="lazy"
                     draggable={false}
                   />
+                  {pr.rank != null && (
+                    <span className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--hof-accent-light)]/50 bg-black/75 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[var(--hof-accent-light)] backdrop-blur-md">
+                      <span>#{pr.rank}</span>
+                      {pr.rating != null && (
+                        <span className="text-[var(--hof-text)]">· {pr.rating.toFixed(1)}</span>
+                      )}
+                    </span>
+                  )}
                 </div>
                 <div
                   className="hrh-cap"

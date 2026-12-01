@@ -183,6 +183,11 @@ export const api = {
     request<void>(`/api/entries/${id}`, {
       method: "DELETE",
     }),
+  updateEntryRating: (id: number, rating: number) =>
+    request<EntryDetail>(`/api/entries/${id}/rating`, {
+      method: "PATCH",
+      body: JSON.stringify({ rating }),
+    }),
   reorderEntries: (items: { id: number; rankOrder: number }[]) =>
     request<void>("/api/entries/reorder", {
       method: "PATCH",

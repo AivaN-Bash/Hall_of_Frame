@@ -12,6 +12,8 @@ import {
   errorResponse,
   HttpError,
   jsonResponse,
+  normalizeRating,
+  tierFromRating,
   toSlug,
   uniqueSlug,
 } from "./_lib/helpers.js";
@@ -360,7 +362,14 @@ async function listEntries(url: URL) {
     rows.sort(
       (a, b) =>
         (b.rating != null ? Number(b.rating) : -1) - (a.rating != null ? Number(a.rating) : -1) ||
-        a.rank_order - b.rank_order ||
+        (b.release_year ?? 0) - (a.release_year ?? 0) ||
+        a.id - b.id,
+    );
+  } else if (sort === "release") {
+    rows.sort(
+      (a, b) =>
+        (b.release_year ?? 0) - (a.release_year ?? 0) ||
+        (b.rating != null ? Number(b.rating) : -1) - (a.rating != null ? Number(a.rating) : -1) ||
         a.id - b.id,
     );
   } else if (sort === "newest") {
@@ -369,7 +378,12 @@ async function listEntries(url: URL) {
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime() || b.id - a.id,
     );
   } else {
-    rows.sort((a, b) => a.rank_order - b.rank_order || a.id - b.id);
+    rows.sort(
+      (a, b) =>
+        (b.rating != null ? Number(b.rating) : -1) - (a.rating != null ? Number(a.rating) : -1) ||
+        a.rank_order - b.rank_order ||
+        a.id - b.id,
+    );
   }
 
   return rows.map(mapEntrySummary);
@@ -476,14 +490,17 @@ function parseEntryPayload(body: Record<string, unknown>) {
   const categoryId = Number(body.categoryId);
   const title = String(body.title ?? "").trim();
   const whyHooked = String(body.whyHooked ?? "").trim();
-  const tier = String(body.tier ?? "A").toUpperCase();
+  const rating = normalizeRating(body.rating);
+  const requestedTier = String(body.tier ?? "A").toUpperCase();
+  const fallbackTier = (VALID_TIERS.has(requestedTier) ? requestedTier : "A") as "S" | "A" | "B" | "C";
+  // Auto-derive tier from rating whenever a rating is provided (90+ S, 80-89 A, 70-79 B, <70 C)
+  const tier = tierFromRating(rating, fallbackTier);
 
   if (!categoryId || !Number.isFinite(categoryId)) {
     throw new HttpError(400, "Valid categoryId is required.");
   }
   if (!title) throw new HttpError(400, "Title is required.");
   if (!whyHooked) throw new HttpError(400, "Why it hooked me is required.");
-  if (!VALID_TIERS.has(tier)) throw new HttpError(400, "Tier must be S, A, B, or C.");
 
   return {
     category_id: categoryId,
@@ -492,7 +509,7 @@ function parseEntryPayload(body: Record<string, unknown>) {
     poster_url: blankToNull(body.posterUrl),
     accent_color: blankToNull(body.accentColor),
     tagline: blankToNull(body.tagline),
-    rating: body.rating != null && body.rating !== "" ? Number(body.rating) : null,
+    rating,
     tier,
     why_hooked: whyHooked,
     favorite_moment: blankToNull(body.favoriteMoment),
@@ -502,11 +519,47 @@ function parseEntryPayload(body: Record<string, unknown>) {
   };
 }
 
+/**
+ * Re-numbers all entries 1..N strictly by rating descending (highest rating = #1)
+ * and keeps tiers synchronized with ratings.
+ */
+async function recalculateRanksByRating() {
+  const sb = getSupabase(true);
+  const { data: all, error } = await sb
+    .from("entries")
+    .select("id, rating, tier, release_year, rank_order");
+  if (error || !all) return;
+
+  const sorted = [...all].sort(
+    (a, b) =>
+      (b.rating != null ? Number(b.rating) : -1) - (a.rating != null ? Number(a.rating) : -1) ||
+      (b.release_year ?? 0) - (a.release_year ?? 0) ||
+      Number(a.id) - Number(b.id),
+  );
+
+  const updates = sorted
+    .map((row, idx) => {
+      const nextRank = idx + 1;
+      const ratingNum = row.rating != null ? Number(row.rating) : null;
+      const nextTier = tierFromRating(ratingNum, row.tier as "S" | "A" | "B" | "C");
+      if (Number(row.rank_order) === nextRank && row.tier === nextTier) return null;
+      return sb
+        .from("entries")
+        .update({ rank_order: nextRank, tier: nextTier, updated_at: new Date().toISOString() })
+        .eq("id", Number(row.id));
+    })
+    .filter(Boolean);
+
+  if (updates.length > 0) {
+    await Promise.all(updates);
+  }
+}
+
 async function createEntry(req: Request) {
   await requireAdmin(req);
   const body = await parseJson<Record<string, unknown>>(req);
   const fields = parseEntryPayload(body);
-  const sb = getSupabase();
+  const sb = getSupabase(true);
 
   const { data: cat } = await sb
     .from("categories")
@@ -520,25 +573,15 @@ async function createEntry(req: Request) {
     return Boolean(data);
   });
 
-  let rankOrder = fields.rank_order;
-  if (rankOrder == null) {
-    const { data: sibs } = await sb
-      .from("entries")
-      .select("rank_order")
-      .eq("category_id", fields.category_id)
-      .order("rank_order", { ascending: false })
-      .limit(1);
-    rankOrder = sibs && sibs.length > 0 ? Number(sibs[0].rank_order) + 1 : 1;
-  }
-
   const { data: saved, error } = await sb
     .from("entries")
-    .insert({ ...fields, slug, rank_order: rankOrder })
+    .insert({ ...fields, slug, rank_order: fields.rank_order ?? 999 })
     .select("id, slug")
     .single();
 
   if (error) throw new Error(error.message);
   await syncEntryTags(Number(saved.id), body.tags);
+  await recalculateRanksByRating();
   return getEntryBySlug(saved.slug);
 }
 
@@ -546,7 +589,7 @@ async function updateEntry(req: Request, id: number) {
   await requireAdmin(req);
   const body = await parseJson<Record<string, unknown>>(req);
   const fields = parseEntryPayload(body);
-  const sb = getSupabase();
+  const sb = getSupabase(true);
 
   const { data: current } = await sb
     .from("entries")
@@ -580,17 +623,46 @@ async function updateEntry(req: Request, id: number) {
 
   if (error) throw new Error(error.message);
   await syncEntryTags(id, body.tags);
+  await recalculateRanksByRating();
   return getEntryBySlug(slug);
+}
+
+async function patchEntryRating(req: Request, id: number) {
+  await requireAdmin(req);
+  const body = await parseJson<{ rating?: number | string | null }>(req);
+  const rating = normalizeRating(body.rating);
+  if (rating === null) {
+    throw new HttpError(400, "Please provide a valid rating between 0 and 10 (or 0 and 100).");
+  }
+
+  const sb = getSupabase(true);
+  const { data: current } = await sb
+    .from("entries")
+    .select("id, slug")
+    .eq("id", id)
+    .maybeSingle();
+  if (!current) throw new HttpError(404, "Entry not found");
+
+  const tier = tierFromRating(rating);
+  const { error } = await sb
+    .from("entries")
+    .update({ rating, tier, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+
+  await recalculateRanksByRating();
+  return getEntryBySlug(current.slug);
 }
 
 async function deleteEntry(req: Request, id: number) {
   await requireAdmin(req);
-  const sb = getSupabase();
+  const sb = getSupabase(true);
   const { data: existing } = await sb.from("entries").select("id").eq("id", id).maybeSingle();
   if (!existing) throw new HttpError(404, "Entry not found");
 
   const { error } = await sb.from("entries").delete().eq("id", id);
   if (error) throw new Error(error.message);
+  await recalculateRanksByRating();
 }
 
 async function reorderEntries(req: Request) {
@@ -738,6 +810,10 @@ async function handleRequest(req: Request): Promise<Response> {
     if (method === "PATCH" && route === "/entries/reorder") {
       await reorderEntries(req);
       return new Response(null, { status: 204 });
+    }
+    const entryRatingMatch = route.match(/^\/entries\/(\d+)\/rating$/);
+    if (entryRatingMatch && method === "PATCH") {
+      return jsonResponse(await patchEntryRating(req, Number(entryRatingMatch[1])));
     }
     const entryIdMatch = route.match(/^\/entries\/(\d+)$/);
     if (entryIdMatch && (method === "PUT" || method === "DELETE")) {
