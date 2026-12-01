@@ -757,30 +757,30 @@ export default function HelixRibbonHero({
                   />
                   {pr.rank != null && (
                     <div
-                      className="pointer-events-none absolute top-3 left-3 z-10 select-none"
+                      className="pointer-events-none absolute top-1.5 left-1.5 z-10 select-none sm:top-2.5 sm:left-2.5"
                       style={{
-                        filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.85))",
+                        filter: "drop-shadow(0 3px 8px rgba(0,0,0,0.8))",
                       }}
                     >
-                      {/* Metaphor: ReFantazio-inspired chamfered royal crest frame */}
+                      {/* Metaphor: ReFantazio-inspired chamfered royal crest frame (compact on mobile) */}
                       <div
-                        className="relative inline-flex items-center gap-2 bg-gradient-to-br from-[#1b1412]/95 via-[#0f1316]/95 to-[#1d1610]/95 px-3.5 py-1.5 backdrop-blur-md"
+                        className="relative inline-flex items-center gap-1 bg-gradient-to-br from-[#1b1412]/85 via-[#0f1316]/85 to-[#1d1610]/85 px-2 py-0.5 backdrop-blur-md sm:gap-2 sm:px-3 sm:py-1"
                         style={{
                           clipPath:
-                            "polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)",
+                            "polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%)",
                           boxShadow:
-                            "inset 0 0 0 1.5px rgba(224,168,46,0.75), inset 0 0 12px rgba(224,168,46,0.18)",
+                            "inset 0 0 0 1px rgba(224,168,46,0.72), inset 0 0 10px rgba(224,168,46,0.16)",
                         }}
                       >
                         <span
-                          className="h-1.5 w-1.5 rotate-45 bg-[var(--hof-accent-light)]"
+                          className="h-1 w-1 rotate-45 bg-[var(--hof-accent-light)] sm:h-1.5 sm:w-1.5"
                           aria-hidden="true"
                         />
                         <span
-                          className="font-display text-[17px] leading-none tracking-[0.06em] text-[#f5c542]"
+                          className="font-display text-[12px] leading-none tracking-[0.05em] text-[#f5c542] sm:text-[15px]"
                           style={{
                             textShadow:
-                              "2px 2px 0 #000, -1px -1px 0 rgba(0,0,0,0.85), 0 0 12px rgba(224,168,46,0.45)",
+                              "1.5px 1.5px 0 #000, 0 0 10px rgba(224,168,46,0.4)",
                           }}
                         >
                           #{pr.rank}
@@ -788,14 +788,14 @@ export default function HelixRibbonHero({
                         {pr.rating != null && (
                           <>
                             <span
-                              className="h-3.5 w-px bg-[var(--hof-accent-light)]/45"
+                              className="h-2.5 w-px bg-[var(--hof-accent-light)]/45 sm:h-3"
                               aria-hidden="true"
                             />
                             <span
-                              className="font-display text-[15px] leading-none tracking-[0.05em] text-[#f3efe6]"
+                              className="font-display text-[11px] leading-none tracking-[0.04em] text-[#f3efe6] sm:text-[14px]"
                               style={{
                                 textShadow:
-                                  "2px 2px 0 #000, 0 2px 8px rgba(0,0,0,0.9)",
+                                  "1.5px 1.5px 0 #000, 0 2px 6px rgba(0,0,0,0.9)",
                               }}
                             >
                               {pr.rating.toFixed(1)}
