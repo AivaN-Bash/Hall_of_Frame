@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 import { resolveAssetUrl } from "@/lib/api";
+import { resolveVibrantAccent } from "@/lib/constants";
 import { APPLE_EASE, APPLE_SPRING } from "@/lib/motion";
 import type { EntrySummary } from "@/lib/types";
 
@@ -15,13 +16,13 @@ const SPROCKET_COUNT = 5;
 function FilmRail({ accent }: { accent: string }) {
   return (
     <div
-      className="flex w-2.5 shrink-0 flex-col items-center justify-around bg-[#080b0d] py-1.5 sm:w-3"
+      className="flex w-2 shrink-0 flex-col items-center justify-around bg-[#080b0d] py-1.5 sm:w-2.5"
       aria-hidden="true"
     >
       {Array.from({ length: SPROCKET_COUNT }).map((_, i) => (
         <span
           key={i}
-          className="h-2 w-1.5 rounded-[1.5px] bg-white/12 transition-colors duration-500 group-hover:bg-[color-mix(in_srgb,var(--card-accent)_55%,rgba(255,255,255,0.2))]"
+          className="h-1.5 w-1 rounded-[1px] bg-white/14 transition-colors duration-500 group-hover:bg-[color-mix(in_srgb,var(--card-accent)_65%,rgba(255,255,255,0.22))] sm:h-2 sm:w-1.5"
           style={{ ["--card-accent" as string]: accent }}
         />
       ))}
@@ -30,11 +31,11 @@ function FilmRail({ accent }: { accent: string }) {
 }
 
 /**
- * 35mm film-frame archive card combining Ref 1's subtle film sprocket rails,
- * Ref 2's structured header pill bar, and Ref 3's bold-italic typography.
+ * 35mm film-frame archive card with vibrant signature accents, non-wrapping mobile header,
+ * genre tag chips, and smooth Apple hover lift.
  */
 export function EntryCard({ entry, index = 0 }: EntryCardProps) {
-  const accent = entry.accentColor || "var(--hof-accent-light)";
+  const accent = resolveVibrantAccent(entry.accentColor, entry.slug);
   const reelNum = String(entry.rankOrder > 0 ? entry.rankOrder : index + 1).padStart(2, "0");
   const isRankOne = entry.rankOrder === 1;
 
@@ -44,37 +45,48 @@ export function EntryCard({ entry, index = 0 }: EntryCardProps) {
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.55, delay: Math.min(index * 0.045, 0.36), ease: APPLE_EASE }}
-      whileHover={{ y: -5, transition: APPLE_SPRING }}
+      whileHover={{ y: -6, transition: APPLE_SPRING }}
       whileTap={{ scale: 0.985, transition: APPLE_SPRING }}
       className="h-full"
     >
       <Link
         to={`/entry/${entry.slug}`}
         style={{ ["--card-accent" as string]: accent }}
-        className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/12 bg-[var(--hof-card)]/95 transition-all duration-300 hover:border-[var(--card-accent)] hover:shadow-[0_18px_38px_-12px_rgba(0,0,0,0.85),0_0_24px_-6px_color-mix(in_srgb,var(--card-accent)_32%,transparent)] ${
+        className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/12 bg-gradient-to-b from-[#151c20] to-[#101518] transition-all duration-300 hover:border-[var(--card-accent)] hover:shadow-[0_20px_42px_-12px_rgba(0,0,0,0.88),0_0_28px_-6px_color-mix(in_srgb,var(--card-accent)_38%,transparent)] ${
           isRankOne
-            ? "hof-rank1-wave shadow-[0_12px_32px_-10px_rgba(0,0,0,0.8),0_0_26px_-8px_rgba(224,168,46,0.28)]"
+            ? "hof-rank1-wave shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85),0_0_28px_-8px_rgba(224,168,46,0.3)]"
             : ""
         }`}
       >
-        {/* Top Metadata Strip (larger, higher-contrast details for desktop & mobile) */}
-        <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0e1316] px-2.5 py-2 sm:px-3.5 sm:py-2.5">
-          <div className="flex items-center gap-1.5">
+        {/* Top Metadata Strip (strictly single-line on mobile & desktop) */}
+        <div className="flex items-center justify-between gap-1.5 border-b border-white/10 bg-[#0d1215] px-2.5 py-2 sm:px-3.5 sm:py-2.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <span
-              className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-extrabold italic uppercase tracking-[0.06em] text-[#090c0e] sm:px-2.5 sm:text-[12px]"
+              className="inline-flex items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-extrabold italic uppercase leading-none tracking-[0.06em] text-[#090c0e] sm:px-2.5 sm:py-1 sm:text-[11.5px]"
               style={{ backgroundColor: accent }}
             >
-              REEL {reelNum}
+              <span className="sm:hidden">#{reelNum}</span>
+              <span className="hidden sm:inline">REEL {reelNum}</span>
             </span>
-            <span className="rounded-md border border-white/18 bg-white/8 px-2 py-0.5 text-[11px] font-extrabold italic uppercase tracking-wider text-[var(--hof-text)] sm:text-[12px]">
+            <span className="inline-flex items-center whitespace-nowrap rounded-md border border-white/18 bg-white/8 px-1.5 py-0.5 text-[10px] font-extrabold italic uppercase leading-none tracking-wider text-[var(--hof-text)] sm:px-2 sm:text-[11px]">
               {entry.tier}
             </span>
           </div>
-          <span className="truncate text-[11px] font-bold italic text-[var(--hof-text)] sm:text-[12.5px]">
-            {entry.rating != null ? `${entry.rating.toFixed(1)}` : ""}
-            {entry.rating != null && entry.releaseYear ? " · " : ""}
-            {entry.releaseYear ?? entry.categoryName}
-          </span>
+
+          <div className="flex items-center gap-1 whitespace-nowrap text-[11px] font-bold italic text-[var(--hof-text)] sm:text-[12px]">
+            {entry.rating != null && (
+              <span className="inline-flex items-center gap-0.5 font-extrabold">
+                <span style={{ color: accent }}>★</span>
+                <span>{entry.rating.toFixed(1)}</span>
+              </span>
+            )}
+            {entry.releaseYear && (
+              <span className="text-[var(--hof-muted)]">
+                {entry.rating != null ? " · " : ""}
+                {entry.releaseYear}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* 35mm Film Strip Frame around Poster */}
@@ -96,19 +108,19 @@ export function EntryCard({ entry, index = 0 }: EntryCardProps) {
               </div>
             )}
             <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-12 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-14 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
               style={{
-                background: `linear-gradient(to top, color-mix(in srgb, ${accent} 32%, transparent), transparent)`,
+                background: `linear-gradient(to top, color-mix(in srgb, ${accent} 34%, transparent), transparent)`,
               }}
             />
           </div>
           <FilmRail accent={accent} />
         </div>
 
-        {/* Bottom Info (Ref 3 bold-italic typography + Ref 2 corner action pill) */}
-        <div className="flex flex-1 flex-col justify-between gap-2 px-3 py-3">
+        {/* Bottom Editorial Details + Tag Chips + Accent Action Circle */}
+        <div className="flex flex-1 flex-col justify-between gap-2.5 px-3 py-3 sm:px-3.5 sm:py-3.5">
           <div className="space-y-1">
-            <h3 className="line-clamp-2 text-[14px] font-extrabold italic leading-snug tracking-[-0.01em] text-[var(--hof-text)] transition-colors group-hover:text-white sm:text-[15px]">
+            <h3 className="line-clamp-2 text-[14px] font-extrabold italic leading-snug tracking-[-0.01em] text-[var(--hof-text)] transition-colors group-hover:text-white sm:text-[15.5px]">
               {entry.title}
             </h3>
             {entry.tagline && (
@@ -118,12 +130,22 @@ export function EntryCard({ entry, index = 0 }: EntryCardProps) {
             )}
           </div>
 
-          <div className="flex items-center justify-between pt-1">
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--hof-muted)]">
-              {entry.categoryName}
-            </span>
+          <div className="flex items-center justify-between gap-2 border-t border-white/6 pt-2">
+            <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
+              <span
+                className="shrink-0 text-[10px] font-extrabold uppercase tracking-[0.12em]"
+                style={{ color: accent }}
+              >
+                {entry.categoryName}
+              </span>
+              {entry.tags.length > 0 && (
+                <span className="hidden truncate text-[10px] text-[var(--hof-muted)] sm:inline">
+                  · {entry.tags.slice(0, 2).map((t) => t.name).join(" · ")}
+                </span>
+              )}
+            </div>
             <span
-              className="flex h-6 w-6 items-center justify-center rounded-full border border-white/12 bg-white/5 text-[var(--hof-text-soft)] transition-all duration-300 group-hover:border-[var(--card-accent)] group-hover:bg-[var(--card-accent)] group-hover:text-[#090c0e]"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/14 bg-white/6 text-[var(--hof-text-soft)] transition-all duration-300 group-hover:scale-105 group-hover:border-[var(--card-accent)] group-hover:bg-[var(--card-accent)] group-hover:text-[#090c0e] sm:h-7 sm:w-7"
               aria-hidden="true"
             >
               <ArrowUpRight className="h-3.5 w-3.5" />

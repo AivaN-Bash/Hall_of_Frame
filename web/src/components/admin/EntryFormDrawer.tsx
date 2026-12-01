@@ -1,6 +1,13 @@
 import * as React from "react";
-import { api, ApiError } from "@/lib/api";
-import { normalizeRating, tierFromRating, TIERS } from "@/lib/constants";
+import { Palette, Sparkles } from "lucide-react";
+import { api, ApiError, resolveAssetUrl } from "@/lib/api";
+import {
+  CURATED_SITE_SWATCHES,
+  extractPaletteFromImage,
+  normalizeRating,
+  tierFromRating,
+  TIERS,
+} from "@/lib/constants";
 import { useSite } from "@/lib/site";
 import type { Category, EntryDetail, Tier } from "@/lib/types";
 import { Drawer } from "./Drawer";
@@ -18,14 +25,6 @@ interface EntryFormDrawerProps {
   entry?: EntryDetail | null;
   onSaved: (saved: EntryDetail) => void;
 }
-
-const ACCENT_TOKENS = [
-  "--hof-accent-light",
-  "--hof-text",
-  "--hof-text-soft",
-  "--hof-muted",
-  "--hof-accent",
-];
 
 const TEXTAREA_CLASS =
   "w-full rounded-lg border border-[var(--hof-border-subtle)] bg-[var(--hof-card)] px-3 py-2 text-sm text-[var(--hof-text)] placeholder:text-[var(--hof-muted)] focus:border-[var(--hof-accent-light)] focus:outline-none";
@@ -59,8 +58,31 @@ export function EntryFormDrawer({
   const [tagsText, setTagsText] = React.useState("");
   const [featured, setFeatured] = React.useState(false);
 
+  const [extractedColors, setExtractedColors] = React.useState<string[]>([]);
+  const [extracting, setExtracting] = React.useState(false);
+
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+
+  // Auto-extract vibrant palette whenever posterUrl changes
+  React.useEffect(() => {
+    if (!open || !posterUrl.trim()) {
+      setExtractedColors([]);
+      return;
+    }
+    let active = true;
+    setExtracting(true);
+    extractPaletteFromImage(resolveAssetUrl(posterUrl), 5)
+      .then((colors) => {
+        if (active) setExtractedColors(colors);
+      })
+      .finally(() => {
+        if (active) setExtracting(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, posterUrl]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -290,38 +312,129 @@ export function EntryFormDrawer({
         </div>
 
         <ImageUploadField
-          label="Poster (upload or URL)"
+          label="Cover Photo"
           value={posterUrl}
-          onChange={setPosterUrl}
+          onChange={(nextUrl) => {
+            setPosterUrl(nextUrl);
+            // Auto-extract dominant poster accent when a brand-new poster is uploaded
+            if (nextUrl) {
+              void extractPaletteFromImage(resolveAssetUrl(nextUrl), 5).then((cols) => {
+                setExtractedColors(cols);
+                if (cols[0] && (!isEditing || !accentColor || accentColor === "#e0a82e")) {
+                  setAccentColor(cols[0]);
+                }
+              });
+            }
+          }}
         />
 
-        <div className="space-y-2">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--hof-text-soft)]">
-            Accent Colour
-          </label>
-          <div className="flex flex-wrap items-center gap-2">
-            <Input
-              value={accentColor}
-              onChange={(e) => setAccentColor(e.target.value)}
-              placeholder="#e0a82e"
-              className="w-32 font-mono text-xs"
-            />
-            {ACCENT_TOKENS.map((token) => (
-              <button
-                key={token}
-                type="button"
-                title={token}
-                onClick={() => {
-                  const val = getComputedStyle(document.documentElement)
-                    .getPropertyValue(token)
-                    .trim();
-                  if (val) setAccentColor(val);
-                }}
-                className="h-7 w-7 cursor-pointer rounded-full border border-[var(--hof-border-subtle)] transition-transform hover:scale-110"
-                style={{ backgroundColor: `var(${token})` }}
-                aria-label={`Use palette color ${token}`}
+        {/* 2-Way Accent Colour Picker: (1) Extract from Poster + (2) Curated Site Palette */}
+        <div className="space-y-3 rounded-2xl border border-white/12 bg-[#0d1114] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Palette className="h-4 w-4 text-[var(--hof-accent-light)]" />
+              <label className="text-xs font-extrabold italic uppercase tracking-wider text-[var(--hof-text)]">
+                Accent Colour
+              </label>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={/^#[0-9a-fA-F]{6}$/.test(accentColor) ? accentColor : "#e0a82e"}
+                onChange={(e) => setAccentColor(e.target.value)}
+                className="h-7 w-7 cursor-pointer rounded-md border border-white/20 bg-transparent p-0"
+                title="Custom color picker"
+                aria-label="Custom color wheel"
               />
-            ))}
+              <Input
+                value={accentColor}
+                onChange={(e) => setAccentColor(e.target.value)}
+                placeholder="#e0a82e"
+                className="h-8 w-28 font-mono text-xs"
+              />
+            </div>
+          </div>
+
+          {/* Way 1: Extract from Poster */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold text-[var(--hof-muted)]">
+                1. From Cover Photo
+              </span>
+              {posterUrl && (
+                <button
+                  type="button"
+                  disabled={extracting}
+                  onClick={async () => {
+                    setExtracting(true);
+                    const cols = await extractPaletteFromImage(resolveAssetUrl(posterUrl), 5);
+                    setExtracting(false);
+                    setExtractedColors(cols);
+                    if (cols[0]) {
+                      setAccentColor(cols[0]);
+                      toast(`Picked ${cols[0]} from cover photo.`);
+                    } else {
+                      toast("Could not sample external image (CORS) — use Site Palette or upload file.", "info");
+                    }
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--hof-accent-light)]/40 bg-[var(--hof-accent-light)]/12 px-2.5 py-0.5 text-[10px] font-extrabold italic text-[var(--hof-accent-light)] transition-colors hover:bg-[var(--hof-accent-light)]/20"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  {extracting ? "Sampling..." : "Auto-Extract"}
+                </button>
+              )}
+            </div>
+            {extractedColors.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {extractedColors.map((hex) => {
+                  const active = accentColor.toLowerCase() === hex.toLowerCase();
+                  return (
+                    <button
+                      key={hex}
+                      type="button"
+                      title={`Poster swatch ${hex}`}
+                      onClick={() => setAccentColor(hex)}
+                      className={`h-7 w-7 cursor-pointer rounded-full border-2 transition-transform hover:scale-110 ${
+                        active ? "scale-110 border-white ring-2 ring-white/40" : "border-white/20"
+                      }`}
+                      style={{ backgroundColor: hex }}
+                      aria-label={`Use extracted color ${hex}`}
+                    />
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-[11px] text-[var(--hof-muted)]">
+                {posterUrl
+                  ? "Click Auto-Extract (or upload a photo) to pull vibrant colours from the art."
+                  : "Upload a cover photo above to automatically extract its palette."}
+              </p>
+            )}
+          </div>
+
+          {/* Way 2: Curated Website Palette */}
+          <div className="space-y-1.5 border-t border-white/8 pt-2.5">
+            <span className="block text-[11px] font-semibold text-[var(--hof-muted)]">
+              2. Website Palette
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {CURATED_SITE_SWATCHES.map((swatch) => {
+                const active = accentColor.toLowerCase() === swatch.hex.toLowerCase();
+                return (
+                  <button
+                    key={swatch.hex}
+                    type="button"
+                    title={`${swatch.name} (${swatch.hex})`}
+                    onClick={() => setAccentColor(swatch.hex)}
+                    className={`h-7 w-7 cursor-pointer rounded-full border-2 transition-transform hover:scale-110 ${
+                      active ? "scale-110 border-white ring-2 ring-white/40" : "border-white/20"
+                    }`}
+                    style={{ backgroundColor: swatch.hex }}
+                    aria-label={`Use ${swatch.name}`}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
 

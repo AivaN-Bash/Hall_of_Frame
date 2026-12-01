@@ -1,50 +1,65 @@
 import * as React from "react";
-import { Crop, RotateCcw, ZoomIn, ZoomOut, X } from "lucide-react";
+import { Crop, Move, RotateCcw, ZoomIn, ZoomOut, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ImageCropModalProps {
-  file: File | null;
+  /** Either a newly picked File or an existing image URL to re-crop / pan X·Y. */
+  source?: File | string | null;
+  /** Backwards-compatible alias for `source`. */
+  file?: File | null;
   aspect?: number; // width / height, e.g. 3/2 for posters, 4/5 for portrait
   onCancel: () => void;
   onConfirm: (croppedFile: File) => void;
 }
 
 /**
- * Lightweight, touch-friendly Canvas image cropper (drag to pan + zoom slider).
- * Outputs a crisp JPEG matching the target aspect ratio before uploading to Supabase Storage.
+ * Touch & mouse Canvas image cropper (drag X·Y to pan + zoom slider).
+ * Supports both newly dropped Files and re-cropping already-uploaded/URL images.
  */
 export function ImageCropModal({
+  source,
   file,
   aspect = 3 / 2,
   onCancel,
   onConfirm,
 }: ImageCropModalProps) {
+  const activeSource = source ?? file ?? null;
   const [imageUrl, setImageUrl] = React.useState<string | null>(null);
   const [naturalSize, setNaturalSize] = React.useState<{ w: number; h: number } | null>(null);
   const [zoom, setZoom] = React.useState(1);
   const [offset, setOffset] = React.useState({ x: 0, y: 0 });
   const [processing, setProcessing] = React.useState(false);
+  const [corsError, setCorsError] = React.useState<string | null>(null);
 
   const frameRef = React.useRef<HTMLDivElement>(null);
   const imgRef = React.useRef<HTMLImageElement>(null);
-  const dragRef = React.useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
-    null,
-  );
+  const dragRef = React.useRef<{
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+  } | null>(null);
 
   React.useEffect(() => {
-    if (!file) {
-      setImageUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setImageUrl(url);
+    setCorsError(null);
     setZoom(1);
     setOffset({ x: 0, y: 0 });
     setNaturalSize(null);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
 
-  if (!file || !imageUrl) return null;
+    if (!activeSource) {
+      setImageUrl(null);
+      return;
+    }
+    if (activeSource instanceof File) {
+      const url = URL.createObjectURL(activeSource);
+      setImageUrl(url);
+      return () => URL.revokeObjectURL(url);
+    }
+    setImageUrl(activeSource);
+    return undefined;
+  }, [activeSource]);
+
+  if (!activeSource || !imageUrl) return null;
 
   const getBaseDisplaySize = () => {
     const frame = frameRef.current;
@@ -53,7 +68,6 @@ export function ImageCropModal({
     const frameH = frame.clientHeight;
     const imgAspect = naturalSize.w / naturalSize.h;
     const frameAspect = frameW / frameH;
-    // Cover-fit inside frame at zoom = 1
     if (imgAspect > frameAspect) {
       return { baseH: frameH, baseW: frameH * imgAspect, frameW, frameH };
     }
@@ -105,21 +119,20 @@ export function ImageCropModal({
     const img = imgRef.current;
     const frame = frameRef.current;
     if (!img || !frame || !naturalSize) {
-      onConfirm(file);
+      if (activeSource instanceof File) onConfirm(activeSource);
       return;
     }
 
     setProcessing(true);
+    setCorsError(null);
     try {
       const { baseW, baseH, frameW, frameH } = getBaseDisplaySize();
       const dispW = baseW * zoom;
       const dispH = baseH * zoom;
 
-      // Top-left of the image relative to the frame
       const imgLeft = (frameW - dispW) / 2 + offset.x;
       const imgTop = (frameH - dispH) / 2 + offset.y;
 
-      // Map frame rectangle [0, 0, frameW, frameH] back to source image pixels
       const scaleX = naturalSize.w / dispW;
       const scaleY = naturalSize.h / dispH;
       const sx = Math.max(0, -imgLeft * scaleX);
@@ -134,25 +147,34 @@ export function ImageCropModal({
       canvas.width = outW;
       canvas.height = outH;
       const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        onConfirm(file);
-        return;
-      }
+      if (!ctx) return;
 
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
 
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/jpeg", 0.92),
-      );
-      if (!blob) {
-        onConfirm(file);
+      let blob: Blob | null = null;
+      try {
+        blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, "image/jpeg", 0.92),
+        );
+      } catch {
+        setCorsError(
+          "This external image blocks browser cropping (CORS). Drop/select the image from your device instead.",
+        );
         return;
       }
 
-      const baseName = file.name.replace(/\.[^.]+$/, "");
-      const cropped = new File([blob], `${baseName}-cropped.jpg`, { type: "image/jpeg" });
+      if (!blob) {
+        if (activeSource instanceof File) onConfirm(activeSource);
+        return;
+      }
+
+      const rawName =
+        activeSource instanceof File
+          ? activeSource.name.replace(/\.[^.]+$/, "")
+          : "poster";
+      const cropped = new File([blob], `${rawName}-cropped.jpg`, { type: "image/jpeg" });
       onConfirm(cropped);
     } finally {
       setProcessing(false);
@@ -163,10 +185,10 @@ export function ImageCropModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/82 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
-      aria-label="Crop image"
+      aria-label="Crop and position image"
     >
       <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/15 bg-[var(--hof-surface)] shadow-2xl shadow-black/90">
         {/* Header */}
@@ -174,7 +196,7 @@ export function ImageCropModal({
           <div className="flex items-center gap-2">
             <Crop className="h-4 w-4 text-[var(--hof-accent-light)]" />
             <h3 className="text-sm font-extrabold italic text-[var(--hof-text)]">
-              Frame &amp; Crop Photo
+              Crop / Move X·Y
             </h3>
           </div>
           <button
@@ -189,8 +211,9 @@ export function ImageCropModal({
 
         {/* Interactive Crop Viewport */}
         <div className="space-y-4 p-5">
-          <p className="text-center text-xs text-[var(--hof-muted)]">
-            Drag to position the focal point · Use the slider to zoom
+          <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[var(--hof-muted)]">
+            <Move className="h-3.5 w-3.5 text-[var(--hof-accent-light)]" />
+            <span>Drag X·Y to frame faces · Use slider to zoom ({zoom.toFixed(2)}×)</span>
           </p>
 
           <div
@@ -199,17 +222,23 @@ export function ImageCropModal({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             style={{ aspectRatio: String(aspect) }}
-            className="relative mx-auto w-full max-w-md cursor-grab touch-none overflow-hidden rounded-xl border-2 border-[var(--hof-accent-light)]/75 bg-black active:cursor-grabbing"
+            className="relative mx-auto w-full max-w-md cursor-grab touch-none overflow-hidden rounded-xl border-2 border-[var(--hof-accent-light)]/80 bg-black active:cursor-grabbing"
           >
             <img
               ref={imgRef}
               src={imageUrl}
               alt="Crop preview"
+              crossOrigin="anonymous"
               draggable={false}
               onLoad={(e) => {
                 const el = e.currentTarget;
                 setNaturalSize({ w: el.naturalWidth, h: el.naturalHeight });
               }}
+              onError={() =>
+                setCorsError(
+                  "Could not load this image URL for cropping. Upload/drop the file from your device instead.",
+                )
+              }
               style={
                 baseW && baseH
                   ? {
@@ -235,6 +264,12 @@ export function ImageCropModal({
               ))}
             </div>
           </div>
+
+          {corsError && (
+            <p className="rounded-lg bg-[var(--hof-danger-bg)] px-3 py-2 text-xs text-[var(--danger)]">
+              {corsError}
+            </p>
+          )}
 
           {/* Zoom Controls */}
           <div className="flex items-center gap-3">
@@ -266,21 +301,32 @@ export function ImageCropModal({
 
         {/* Footer */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hof-border-subtle)] bg-[var(--hof-bg)]/60 px-5 py-3.5">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={processing}
-            onClick={() => onConfirm(file)}
-          >
-            Use Original
-          </Button>
+          {activeSource instanceof File ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={processing}
+              onClick={() => onConfirm(activeSource)}
+            >
+              Use Original
+            </Button>
+          ) : (
+            <span className="text-[11px] text-[var(--hof-muted)]">
+              Saves cropped frame to Supabase Storage
+            </span>
+          )}
           <div className="flex items-center gap-2">
             <Button type="button" variant="outline" size="sm" onClick={onCancel}>
               Cancel
             </Button>
-            <Button type="button" size="sm" disabled={processing} onClick={handleCropConfirm}>
-              {processing ? "Cropping..." : "Crop & Upload"}
+            <Button
+              type="button"
+              size="sm"
+              disabled={processing || Boolean(corsError)}
+              onClick={handleCropConfirm}
+            >
+              {processing ? "Applying..." : "Apply Crop & Upload"}
             </Button>
           </div>
         </div>

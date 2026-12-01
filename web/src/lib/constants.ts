@@ -49,3 +49,5 @@ export function resolveHeroGradient(slug: string): string | undefined {
   const match = HERO_GRADIENTS.find(([key]) => lower.includes(key));
   return match?.[1];
 }
+
+export { CURATED_SITE_SWATCHES, extractPaletteFromImage, resolveVibrantAccent } from "./colorExtract";

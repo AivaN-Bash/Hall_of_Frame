@@ -442,15 +442,15 @@ export default function HelixRibbonHero({
         countEl.style.top = px(H / 2 + baseline2 - ch);
       }
 
-      // grid
+      // grid (extra height allowance so header strip never squishes the 3:2 poster)
       const cols = mobile ? 2 : 3;
-      const gx = mobile ? 12 : Math.round(g * 0.9);
-      const gy = mobile ? 22 : Math.round(g * 1.2);
+      const gx = mobile ? 10 : Math.round(g * 0.9);
+      const gy = mobile ? 20 : Math.round(g * 1.15);
       const navEl = stage.querySelector(".hrh-nav") as HTMLElement | null;
       const navH = navEl ? navEl.offsetHeight : 0;
       L.cols = cols;
       L.tw = (W - 2 * g - (cols - 1) * gx) / cols;
-      L.th = L.tw / 1.5;
+      L.th = L.tw / (mobile ? 1.2 : 1.34);
       const capRow = 44;
       const rows = Math.max(1, Math.ceil(tiles.length / cols));
       L.gridH = rows * (L.th + capRow) + (rows - 1) * gy;
@@ -763,44 +763,55 @@ export default function HelixRibbonHero({
                       : "inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 34px -10px rgba(0,0,0,0.8)",
                   }}
                 >
-                  {/* Top Header Bar (clear, readable on both mobile & desktop) */}
-                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#12181c] px-2.5 py-2 sm:px-3.5 sm:py-2.5">
-                    <div className="flex items-center gap-1.5 sm:gap-2">
+                  {/* Top Header Bar — strictly single-line (compact on mobile, full detail on desktop) */}
+                  <div className="flex shrink-0 items-center justify-between gap-1.5 border-b border-white/10 bg-[#12181c] px-2 py-1.5 sm:gap-2 sm:px-3.5 sm:py-2">
+                    <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
                       <span
-                        className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-extrabold italic uppercase tracking-[0.06em] text-[#090c0e] sm:px-2.5 sm:py-1 sm:text-[12px]"
+                        className="inline-flex items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-extrabold italic uppercase leading-none tracking-[0.05em] text-[#090c0e] sm:px-2.5 sm:py-1 sm:text-[12px]"
                         style={{ backgroundColor: slateAccent }}
                       >
-                        REEL {reelNum}
+                        <span className="sm:hidden">#{reelNum}</span>
+                        <span className="hidden sm:inline">REEL {reelNum}</span>
                       </span>
                       {pr.tier && (
-                        <span className="inline-flex items-center rounded-full border border-white/18 bg-white/8 px-2 py-0.5 text-[10px] font-extrabold italic uppercase tracking-[0.05em] text-[var(--hof-text)] sm:px-2.5 sm:py-0.5 sm:text-[11px]">
-                          {pr.tier} TIER
+                        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-white/18 bg-white/8 px-1.5 py-0.5 text-[10px] font-extrabold italic uppercase leading-none tracking-[0.04em] text-[var(--hof-text)] sm:px-2.5 sm:text-[11px]">
+                          <span>{pr.tier}</span>
+                          <span className="hidden sm:inline">&nbsp;TIER</span>
                         </span>
                       )}
                     </div>
-                    <span className="truncate text-[11px] font-bold italic text-[var(--hof-text)] sm:text-[12.5px]">
-                      {pr.rating != null ? pr.rating.toFixed(1) : ""}
-                      {pr.rating != null && pr.meta ? " · " : ""}
-                      {pr.meta ?? ""}
-                    </span>
+                    <div className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[11px] font-bold italic text-[var(--hof-text)] sm:text-[12.5px]">
+                      {pr.rating != null && (
+                        <span className="inline-flex items-center gap-0.5 font-extrabold" style={{ color: slateAccent }}>
+                          <span>★</span>
+                          <span className="text-[var(--hof-text)]">{pr.rating.toFixed(1)}</span>
+                        </span>
+                      )}
+                      {pr.meta && (
+                        <span className="hidden truncate text-[var(--hof-text-soft)] sm:inline">
+                          {pr.rating != null ? " · " : ""}
+                          {pr.meta}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Poster with subtle 35mm film-strip sprocket rails (Ref 1 + Ref 2 fusion) */}
+                  {/* Clean unobstructed 35mm film-frame poster (title lives cleanly in .hrh-cap below) */}
                   <div className="flex min-h-0 flex-1 overflow-hidden bg-[#080b0d]">
                     {/* Left 35mm film rail */}
                     <div
-                      className="flex w-2 shrink-0 flex-col items-center justify-around bg-[#080b0d] py-1.5 sm:w-2.5"
+                      className="flex w-1.5 shrink-0 flex-col items-center justify-around bg-[#080b0d] py-1 sm:w-2.5 sm:py-1.5"
                       aria-hidden="true"
                     >
                       {[0, 1, 2, 3, 4].map((dot) => (
                         <span
                           key={dot}
-                          className="h-2 w-1 rounded-[1.5px] bg-white/15 transition-colors duration-500 group-hover/slate:bg-[color-mix(in_srgb,var(--slate-accent)_60%,rgba(255,255,255,0.25))]"
+                          className="h-1.5 w-1 rounded-[1px] bg-white/14 transition-colors duration-500 group-hover/slate:bg-[color-mix(in_srgb,var(--slate-accent)_65%,rgba(255,255,255,0.25))] sm:h-2"
                         />
                       ))}
                     </div>
 
-                    {/* Poster image + bottom-left title + bottom-right circular play/arrow button */}
+                    {/* Poster image + hover-only corner play emblem (zero duplicate title clutter) */}
                     <div className="relative min-w-0 flex-1 overflow-hidden bg-black">
                       <img
                         src={pr.src}
@@ -814,20 +825,14 @@ export default function HelixRibbonHero({
                       />
 
                       <div
-                        className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-2.5 pt-10 pb-2 sm:px-3.5 sm:pt-12 sm:pb-2.5"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-end p-2 opacity-0 transition-opacity duration-300 group-hover/slate:opacity-100 sm:p-3"
                         style={{
                           background:
-                            "linear-gradient(to top, rgba(7,10,12,0.88) 0%, rgba(7,10,12,0.35) 55%, transparent 100%)",
+                            "linear-gradient(to top, rgba(7,10,12,0.72) 0%, transparent 100%)",
                         }}
                       >
                         <span
-                          className="truncate text-[12px] font-extrabold italic tracking-[-0.01em] text-white sm:text-[14px]"
-                          style={{ textShadow: "0 2px 8px rgba(0,0,0,0.95)" }}
-                        >
-                          {pr.title}
-                        </span>
-                        <span
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#090c0e] shadow-md transition-transform duration-300 group-hover/slate:scale-110 sm:h-7 sm:w-7"
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#090c0e] shadow-lg transition-transform duration-300 group-hover/slate:scale-105 sm:h-8 sm:w-8"
                           style={{ backgroundColor: slateAccent }}
                           aria-hidden="true"
                         >
@@ -844,13 +849,13 @@ export default function HelixRibbonHero({
 
                     {/* Right 35mm film rail */}
                     <div
-                      className="flex w-2 shrink-0 flex-col items-center justify-around bg-[#080b0d] py-1.5 sm:w-2.5"
+                      className="flex w-1.5 shrink-0 flex-col items-center justify-around bg-[#080b0d] py-1 sm:w-2.5 sm:py-1.5"
                       aria-hidden="true"
                     >
                       {[0, 1, 2, 3, 4].map((dot) => (
                         <span
                           key={dot}
-                          className="h-2 w-1 rounded-[1.5px] bg-white/15 transition-colors duration-500 group-hover/slate:bg-[color-mix(in_srgb,var(--slate-accent)_60%,rgba(255,255,255,0.25))]"
+                          className="h-1.5 w-1 rounded-[1px] bg-white/14 transition-colors duration-500 group-hover/slate:bg-[color-mix(in_srgb,var(--slate-accent)_65%,rgba(255,255,255,0.25))] sm:h-2"
                         />
                       ))}
                     </div>

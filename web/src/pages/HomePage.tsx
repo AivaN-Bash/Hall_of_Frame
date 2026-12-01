@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
 import { FolderPlus, Plus, Settings2 } from "lucide-react";
+import { motion } from "motion/react";
 import HelixRibbonHero, { type HelixProject } from "@/components/home/HelixRibbonHero";
 import GlassFolder, { HOF_FOLDER_ART, type FolderFile } from "@/components/home/GlassFolder";
 import { EntryFormDrawer } from "@/components/admin/EntryFormDrawer";
@@ -10,7 +11,8 @@ import { EntryCard } from "@/components/entries/EntryCard";
 import { Button } from "@/components/ui/button";
 import { api, resolveAssetUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { resolveHeroGradient } from "@/lib/constants";
+import { resolveHeroGradient, resolveVibrantAccent } from "@/lib/constants";
+import { APPLE_SPRING } from "@/lib/motion";
 import { useSite } from "@/lib/site";
 import type { Category, EntrySummary } from "@/lib/types";
 
@@ -66,7 +68,7 @@ export default function HomePage() {
       src: resolveAssetUrl(e.posterUrl),
       title: e.title,
       href: `/entry/${e.slug}`,
-      accent: e.accentColor || undefined,
+      accent: resolveVibrantAccent(e.accentColor, e.slug),
       gradient: resolveHeroGradient(e.slug),
       rank: idx + 1,
       rating: e.rating,
@@ -133,11 +135,16 @@ export default function HomePage() {
         foreground="var(--hof-text)"
       />
 
-      {/* Top Archive Filterable Strip */}
+      {/* Top Archive Filterable Strip (Enhanced Showcase) */}
       {entries.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--hof-border-subtle)] pb-4">
-            <div>
+        <section className="relative mx-auto max-w-6xl px-4 pt-20 sm:px-6">
+          <div className="hof-divider mb-12" aria-hidden="true" />
+          <div className="mb-9 flex flex-wrap items-end justify-between gap-5">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-2 text-[11px] font-extrabold italic uppercase tracking-[0.16em] text-[var(--hof-accent-light)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--hof-accent-light)] shadow-[0_0_8px_var(--hof-accent-light)]" />
+                <span>Curated Reel · {entries.length} Titles</span>
+              </div>
               <h2
                 className="font-display uppercase tracking-[0.035em] text-[var(--hof-text)]"
                 style={{ fontSize: "var(--hof-step-3)", lineHeight: "var(--hof-leading-tight)" }}
@@ -149,7 +156,7 @@ export default function HomePage() {
                     : "By Release Year"}
               </h2>
               <p
-                className="mt-1 text-[var(--hof-muted)]"
+                className="text-[var(--hof-muted)]"
                 style={{ fontSize: "var(--hof-step--1)", lineHeight: "var(--hof-leading-body)" }}
               >
                 {showcaseSort === "rating"
@@ -168,14 +175,14 @@ export default function HomePage() {
                     setEntryDrawerCatId(categories[0]?.id);
                     setEntryDrawerOpen(true);
                   }}
-                  className="gap-1.5 shadow-[0_0_16px_rgba(224,168,46,0.28)]"
+                  className="gap-1.5 shadow-[0_0_18px_rgba(224,168,46,0.3)]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Entry
                 </Button>
               )}
               <div
-                className="inline-flex rounded-xl border border-[var(--hof-border-subtle)] bg-[var(--hof-surface)] p-1"
+                className="inline-flex rounded-xl border border-white/12 bg-[var(--hof-surface)]/90 p-1 backdrop-blur-md"
                 role="group"
                 aria-label="Sort archive"
               >
@@ -185,25 +192,35 @@ export default function HomePage() {
                     ["newest", "Date Added"],
                     ["release", "Release Year"],
                   ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setShowcaseSort(key)}
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                      showcaseSort === key
-                        ? "bg-[var(--hof-accent-deep)] text-[var(--hof-text)] shadow-sm"
-                        : "text-[var(--hof-muted)] hover:text-[var(--hof-text)]"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
+                ).map(([key, label]) => {
+                  const active = showcaseSort === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setShowcaseSort(key)}
+                      className={`relative cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-extrabold italic transition-colors ${
+                        active
+                          ? "text-[var(--hof-text)]"
+                          : "text-[var(--hof-muted)] hover:text-[var(--hof-text)]"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="home-showcase-tab"
+                          transition={APPLE_SPRING}
+                          className="absolute inset-0 rounded-lg border border-[var(--hof-accent-light)]/40 bg-[var(--hof-accent-deep)]/90 shadow-sm"
+                        />
+                      )}
+                      <span className="relative z-10">{label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
             {showcaseEntries.map((entry, idx) => (
               <EntryCard key={entry.id} entry={entry} index={idx} />
             ))}
