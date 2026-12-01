@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
-import { FolderPlus, Settings2 } from "lucide-react";
+import { FolderPlus, Plus, Settings2 } from "lucide-react";
 import HelixRibbonHero, { type HelixProject } from "@/components/home/HelixRibbonHero";
 import GlassFolder, { HOF_FOLDER_ART, type FolderFile } from "@/components/home/GlassFolder";
 import { EntryFormDrawer } from "@/components/admin/EntryFormDrawer";
@@ -70,6 +70,7 @@ export default function HomePage() {
       gradient: resolveHeroGradient(e.slug),
       rank: idx + 1,
       rating: e.rating,
+      meta: `${e.categoryName}${e.releaseYear ? ` · ${e.releaseYear}` : ""}`,
     }));
   }, [entries]);
 
@@ -150,34 +151,54 @@ export default function HomePage() {
                 className="mt-1 text-[var(--hof-muted)]"
                 style={{ fontSize: "var(--hof-step--1)", lineHeight: "var(--hof-leading-body)" }}
               >
-                Auto-ranked from your highest scores — switch views anytime.
+                {showcaseSort === "rating"
+                  ? "Auto-ranked from your highest scores — the cream of the archive."
+                  : showcaseSort === "newest"
+                    ? "Fresh additions to the shelf, newest entries first."
+                    : "Ordered by original release year, newest eras to timeless classics."}
               </p>
             </div>
-            <div
-              className="inline-flex rounded-xl border border-[var(--hof-border-subtle)] bg-[var(--hof-surface)] p-1"
-              role="group"
-              aria-label="Sort archive"
-            >
-              {(
-                [
-                  ["rating", "Top Rated"],
-                  ["newest", "Date Added"],
-                  ["release", "Release Year"],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
+            <div className="flex flex-wrap items-center gap-3">
+              {isAdmin && (
+                <Button
                   type="button"
-                  onClick={() => setShowcaseSort(key)}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                    showcaseSort === key
-                      ? "bg-[var(--hof-accent-deep)] text-[var(--hof-text)] shadow-sm"
-                      : "text-[var(--hof-muted)] hover:text-[var(--hof-text)]"
-                  }`}
+                  size="sm"
+                  onClick={() => {
+                    setEntryDrawerCatId(categories[0]?.id);
+                    setEntryDrawerOpen(true);
+                  }}
+                  className="gap-1.5 shadow-[0_0_16px_rgba(224,168,46,0.28)]"
                 >
-                  {label}
-                </button>
-              ))}
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Entry
+                </Button>
+              )}
+              <div
+                className="inline-flex rounded-xl border border-[var(--hof-border-subtle)] bg-[var(--hof-surface)] p-1"
+                role="group"
+                aria-label="Sort archive"
+              >
+                {(
+                  [
+                    ["rating", "Top Rated"],
+                    ["newest", "Date Added"],
+                    ["release", "Release Year"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setShowcaseSort(key)}
+                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                      showcaseSort === key
+                        ? "bg-[var(--hof-accent-deep)] text-[var(--hof-text)] shadow-sm"
+                        : "text-[var(--hof-muted)] hover:text-[var(--hof-text)]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 

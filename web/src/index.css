@@ -56,7 +56,7 @@
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Amber-faded hairline divider */
+  /* Hairline amber fade divider */
   .hof-divider {
     height: 1px;
     background: linear-gradient(
@@ -65,6 +65,14 @@
       color-mix(in srgb, var(--hof-accent-light) 34%, transparent) 50%,
       transparent 100%
     );
+  }
+
+  /* Subtle offset glow frame on Movie Slate closing-grid cards (inspired by ref) */
+  .hrh-slate-card:hover .hrh-card-img {
+    border-color: color-mix(in srgb, var(--slate-accent, var(--hof-accent-light)) 80%, transparent);
+    box-shadow:
+      4px 4px 0 color-mix(in srgb, var(--slate-accent, var(--hof-accent-light)) 42%, transparent),
+      0 0 24px color-mix(in srgb, var(--slate-accent, var(--hof-accent-light)) 20%, transparent) !important;
   }
 
   /* ─── Typographic hierarchy ─────────────────────────────────── */

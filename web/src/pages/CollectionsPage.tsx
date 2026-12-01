@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
-import { FolderPlus } from "lucide-react";
+import { FolderPlus, Plus } from "lucide-react";
 import GlassFolder, { HOF_FOLDER_ART, type FolderFile } from "@/components/home/GlassFolder";
 import { EntryFormDrawer } from "@/components/admin/EntryFormDrawer";
 import { CategoryFormDrawer } from "@/components/admin/CategoryFormDrawer";
@@ -66,16 +66,30 @@ export default function CollectionsPage() {
           Click a folder to fan out its highlights, or open the full category.
         </p>
         {isAdmin && (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setCatDrawerOpen(true)}
-            className="gap-1.5"
-          >
-            <FolderPlus className="h-3.5 w-3.5" />
-            New Folder
-          </Button>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setEntryDrawerCatId(categories[0]?.id);
+                setEntryDrawerOpen(true);
+              }}
+              className="gap-1.5 shadow-[0_0_16px_rgba(224,168,46,0.28)]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add Entry
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setCatDrawerOpen(true)}
+              className="gap-1.5"
+            >
+              <FolderPlus className="h-3.5 w-3.5" />
+              New Folder
+            </Button>
+          </div>
         )}
       </div>
 

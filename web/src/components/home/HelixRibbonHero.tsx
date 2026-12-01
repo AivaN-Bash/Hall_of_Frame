@@ -23,6 +23,8 @@ export type HelixProject = {
   rank?: number;
   /** Optional rating (0–10) shown beside the rank badge. */
   rating?: number | null;
+  /** Short slate metadata (e.g. "SERIES · 2017") shown in the movie-slate header. */
+  meta?: string;
 };
 
 export interface HelixRibbonHeroProps {
@@ -743,80 +745,89 @@ export default function HelixRibbonHero({
 
         <div ref={gridRef} className="hrh-grid">
           {tiles.map((pr, i) => {
+            const slateAccent = pr.accent || "#e0a82e";
             const cardContent = (
               <>
-                <div className="hrh-card-img relative">
-                  <img
-                    src={pr.src}
-                    alt={pr.title}
-                    width={720}
-                    height={480}
-                    style={{ maxWidth: "none" }}
-                    loading="lazy"
-                    draggable={false}
+                <div
+                  className="hrh-card-img group/slate flex flex-col overflow-hidden rounded-xl border border-[var(--hof-border-subtle)] bg-[#0f1316] transition-all duration-300"
+                  style={{
+                    ["--slate-accent" as string]: slateAccent,
+                    boxShadow: "0 10px 28px rgba(0,0,0,0.6)",
+                  }}
+                >
+                  {/* Cinema clapperboard diagonal stripe bar */}
+                  <div
+                    className="h-[5px] w-full shrink-0 sm:h-[7px]"
+                    style={{
+                      background: `repeating-linear-gradient(-55deg, color-mix(in srgb, ${slateAccent} 78%, #f5e6c4) 0 9px, #12171b 9px 18px)`,
+                    }}
+                    aria-hidden="true"
                   />
-                  {pr.rank != null && (
-                    <div
-                      className="pointer-events-none absolute top-1.5 left-1.5 z-10 select-none sm:top-2.5 sm:left-2.5"
-                      style={{
-                        filter: "drop-shadow(0 3px 8px rgba(0,0,0,0.8))",
-                      }}
-                    >
-                      {/* Metaphor: ReFantazio-inspired chamfered royal crest frame (compact on mobile) */}
-                      <div
-                        className="relative inline-flex items-center gap-1 bg-gradient-to-br from-[#1b1412]/85 via-[#0f1316]/85 to-[#1d1610]/85 px-2 py-0.5 backdrop-blur-md sm:gap-2 sm:px-3 sm:py-1"
-                        style={{
-                          clipPath:
-                            "polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%)",
-                          boxShadow:
-                            "inset 0 0 0 1px rgba(224,168,46,0.72), inset 0 0 10px rgba(224,168,46,0.16)",
-                        }}
-                      >
+
+                  {/* Movie-slate metadata strip (keeps poster faces 100% unobstructed) */}
+                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#111619]/95 px-2 py-1 sm:px-3 sm:py-1.5">
+                    <div className="inline-flex items-center gap-1.5 sm:gap-2">
+                      <span
+                        className="h-1 w-1 rotate-45 sm:h-1.5 sm:w-1.5"
+                        style={{ backgroundColor: slateAccent }}
+                        aria-hidden="true"
+                      />
+                      {pr.rank != null && (
                         <span
-                          className="h-1 w-1 rotate-45 bg-[var(--hof-accent-light)] sm:h-1.5 sm:w-1.5"
-                          aria-hidden="true"
-                        />
-                        <span
-                          className="font-display text-[12px] leading-none tracking-[0.05em] text-[#f5c542] sm:text-[15px]"
+                          className="font-display text-[13px] leading-none tracking-[0.06em] sm:text-[15px]"
                           style={{
-                            textShadow:
-                              "1.5px 1.5px 0 #000, 0 0 10px rgba(224,168,46,0.4)",
+                            color: "#f5c542",
+                            textShadow: "1.5px 1.5px 0 #000",
                           }}
                         >
                           #{pr.rank}
                         </span>
-                        {pr.rating != null && (
-                          <>
-                            <span
-                              className="h-2.5 w-px bg-[var(--hof-accent-light)]/45 sm:h-3"
-                              aria-hidden="true"
-                            />
-                            <span
-                              className="font-display text-[11px] leading-none tracking-[0.04em] text-[#f3efe6] sm:text-[14px]"
-                              style={{
-                                textShadow:
-                                  "1.5px 1.5px 0 #000, 0 2px 6px rgba(0,0,0,0.9)",
-                              }}
-                            >
-                              {pr.rating.toFixed(1)}
-                            </span>
-                          </>
-                        )}
-                      </div>
+                      )}
+                      {pr.rating != null && (
+                        <>
+                          <span className="h-2.5 w-px bg-white/20 sm:h-3" aria-hidden="true" />
+                          <span
+                            className="font-display text-[12px] leading-none tracking-[0.04em] text-[#f3efe6] sm:text-[14px]"
+                            style={{ textShadow: "1.5px 1.5px 0 #000" }}
+                          >
+                            {pr.rating.toFixed(1)}
+                          </span>
+                        </>
+                      )}
                     </div>
-                  )}
+                    {pr.meta && (
+                      <span className="truncate font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--hof-muted)] sm:text-[10px]">
+                        {pr.meta}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Clean poster viewport */}
+                  <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
+                    <img
+                      src={pr.src}
+                      alt={pr.title}
+                      width={720}
+                      height={480}
+                      className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slate:scale-[1.04]"
+                      style={{ maxWidth: "none" }}
+                      loading="lazy"
+                      draggable={false}
+                    />
+                  </div>
                 </div>
                 <div
                   className="hrh-cap"
                   style={{
                     opacity: 0,
-                    ["--cap-accent" as string]: pr.accent || "var(--hof-accent-light)",
+                    ["--cap-accent" as string]: slateAccent,
                     ...(pr.gradient ? { ["--cap-grad" as string]: pr.gradient } : {}),
                   }}
                 >
                   <span
                     style={{
-                      filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.92)) drop-shadow(0 6px 14px rgba(0,0,0,0.75))",
+                      filter:
+                        "drop-shadow(0 3px 0 rgba(0,0,0,0.92)) drop-shadow(0 6px 14px rgba(0,0,0,0.75))",
                     }}
                   >
                     {pr.title}
@@ -825,11 +836,11 @@ export default function HelixRibbonHero({
               </>
             );
             return pr.href ? (
-              <Link key={pr.href + i} to={pr.href} className="hrh-card">
+              <Link key={pr.href + i} to={pr.href} className="hrh-card hrh-slate-card">
                 {cardContent}
               </Link>
             ) : (
-              <div key={i} className="hrh-card">
+              <div key={i} className="hrh-card hrh-slate-card">
                 {cardContent}
               </div>
             );
