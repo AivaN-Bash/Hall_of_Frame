@@ -45,20 +45,20 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-[var(--hof-border-subtle)] bg-[color-mix(in_srgb,var(--hof-surface)_84%,transparent)] backdrop-blur-md supports-[backdrop-filter]:bg-[color-mix(in_srgb,var(--hof-surface)_78%,transparent)]">
-        {/* 3-column grid on md+ keeps center nav mathematically dead-center */}
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 md:grid md:h-[74px] md:grid-cols-[1fr_auto_1fr]">
+        {/* Relative container + absolute center nav guarantees mathematical centering */}
+        <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 md:h-[74px]">
           {/* Left: Brand */}
           <Link
             to="/"
-            className="group inline-flex items-center gap-2.5 justify-self-start text-[15px] font-bold tracking-[0.08em] uppercase text-[var(--hof-text)] transition-colors hover:text-[var(--hof-accent-light)] md:text-base"
+            className="group inline-flex items-center gap-2.5 text-[15px] font-bold tracking-[0.08em] uppercase text-[var(--hof-text)] transition-colors hover:text-[var(--hof-accent-light)] md:text-base"
           >
             <TriquetraMark className="h-[18px] w-[18px] shrink-0 text-[var(--hof-accent-light)] transition-transform duration-700 ease-out group-hover:rotate-60" />
             <span>{siteName}</span>
           </Link>
 
-          {/* Center: True-centered navigation */}
+          {/* Center: Pixel-perfect viewport-centered navigation */}
           <nav
-            className="hidden items-center justify-self-center gap-9 md:flex"
+            className="hidden items-center gap-9 md:absolute md:left-1/2 md:flex md:-translate-x-1/2"
             aria-label="Main navigation"
           >
             {NAV_LINKS.map((item) => (
@@ -97,7 +97,7 @@ export function Navbar() {
           </nav>
 
           {/* Right: Search + Auth controls */}
-          <div className="hidden items-center justify-self-end gap-3 md:flex">
+          <div className="hidden items-center gap-3 md:flex">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}

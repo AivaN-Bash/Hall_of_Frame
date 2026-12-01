@@ -756,12 +756,54 @@ export default function HelixRibbonHero({
                     draggable={false}
                   />
                   {pr.rank != null && (
-                    <span className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--hof-accent-light)]/50 bg-black/75 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[var(--hof-accent-light)] backdrop-blur-md">
-                      <span>#{pr.rank}</span>
-                      {pr.rating != null && (
-                        <span className="text-[var(--hof-text)]">· {pr.rating.toFixed(1)}</span>
-                      )}
-                    </span>
+                    <div
+                      className="pointer-events-none absolute top-3 left-3 z-10 select-none"
+                      style={{
+                        filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.85))",
+                      }}
+                    >
+                      {/* Metaphor: ReFantazio-inspired chamfered royal crest frame */}
+                      <div
+                        className="relative inline-flex items-center gap-2 bg-gradient-to-br from-[#1b1412]/95 via-[#0f1316]/95 to-[#1d1610]/95 px-3.5 py-1.5 backdrop-blur-md"
+                        style={{
+                          clipPath:
+                            "polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)",
+                          boxShadow:
+                            "inset 0 0 0 1.5px rgba(224,168,46,0.75), inset 0 0 12px rgba(224,168,46,0.18)",
+                        }}
+                      >
+                        <span
+                          className="h-1.5 w-1.5 rotate-45 bg-[var(--hof-accent-light)]"
+                          aria-hidden="true"
+                        />
+                        <span
+                          className="font-display text-[17px] leading-none tracking-[0.06em] text-[#f5c542]"
+                          style={{
+                            textShadow:
+                              "2px 2px 0 #000, -1px -1px 0 rgba(0,0,0,0.85), 0 0 12px rgba(224,168,46,0.45)",
+                          }}
+                        >
+                          #{pr.rank}
+                        </span>
+                        {pr.rating != null && (
+                          <>
+                            <span
+                              className="h-3.5 w-px bg-[var(--hof-accent-light)]/45"
+                              aria-hidden="true"
+                            />
+                            <span
+                              className="font-display text-[15px] leading-none tracking-[0.05em] text-[#f3efe6]"
+                              style={{
+                                textShadow:
+                                  "2px 2px 0 #000, 0 2px 8px rgba(0,0,0,0.9)",
+                              }}
+                            >
+                              {pr.rating.toFixed(1)}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
                   )}
                 </div>
                 <div
@@ -772,7 +814,13 @@ export default function HelixRibbonHero({
                     ...(pr.gradient ? { ["--cap-grad" as string]: pr.gradient } : {}),
                   }}
                 >
-                  <span>{pr.title}</span>
+                  <span
+                    style={{
+                      filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.92)) drop-shadow(0 6px 14px rgba(0,0,0,0.75))",
+                    }}
+                  >
+                    {pr.title}
+                  </span>
                 </div>
               </>
             );

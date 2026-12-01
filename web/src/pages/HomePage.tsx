@@ -51,18 +51,18 @@ export default function HomePage() {
     void loadData();
   }, [loadData]);
 
-  // Top entries sorted strictly by highest rating descending (#1..#6 fill the closing grid)
-  const topRatedEntries = React.useMemo(() => {
-    return [...entries].sort(
-      (a, b) =>
-        (b.rating ?? -1) - (a.rating ?? -1) ||
-        (b.releaseYear ?? 0) - (a.releaseYear ?? 0) ||
-        a.id - b.id,
-    );
-  }, [entries]);
-
+  // Featured entries take priority in the Home Hero showcase, sorted by highest rating descending
   const heroProjects: HelixProject[] = React.useMemo(() => {
-    return topRatedEntries.slice(0, 12).map((e, idx) => ({
+    const byRating = (a: EntrySummary, b: EntrySummary) =>
+      (b.rating ?? -1) - (a.rating ?? -1) ||
+      (b.releaseYear ?? 0) - (a.releaseYear ?? 0) ||
+      a.id - b.id;
+
+    const featured = entries.filter((e) => e.featured).sort(byRating);
+    const standard = entries.filter((e) => !e.featured).sort(byRating);
+    const ordered = [...featured, ...standard].slice(0, 12);
+
+    return ordered.map((e, idx) => ({
       src: resolveAssetUrl(e.posterUrl),
       title: e.title,
       href: `/entry/${e.slug}`,
@@ -71,7 +71,7 @@ export default function HomePage() {
       rank: idx + 1,
       rating: e.rating,
     }));
-  }, [topRatedEntries]);
+  }, [entries]);
 
   const showcaseEntries = React.useMemo(() => {
     const list = [...entries];
