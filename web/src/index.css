@@ -67,12 +67,13 @@
     );
   }
 
-  /* Subtle offset glow frame on Movie Slate closing-grid cards (inspired by ref) */
+  /* Diffused Apple-smooth ambient light halo on Hero cards */
   .hrh-slate-card:hover .hrh-card-img {
-    border-color: color-mix(in srgb, var(--slate-accent, var(--hof-accent-light)) 80%, transparent);
+    border-color: color-mix(in srgb, var(--slate-accent, var(--hof-accent-light)) 68%, rgba(255, 255, 255, 0.25));
     box-shadow:
-      4px 4px 0 color-mix(in srgb, var(--slate-accent, var(--hof-accent-light)) 42%, transparent),
-      0 0 24px color-mix(in srgb, var(--slate-accent, var(--hof-accent-light)) 20%, transparent) !important;
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 20px 44px -12px rgba(0, 0, 0, 0.85),
+      0 0 32px -4px color-mix(in srgb, var(--slate-accent, var(--hof-accent-light)) 34%, transparent) !important;
   }
 
   /* ─── Typographic hierarchy ─────────────────────────────────── */

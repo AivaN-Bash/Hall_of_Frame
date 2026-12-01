@@ -749,35 +749,59 @@ export default function HelixRibbonHero({
             const cardContent = (
               <>
                 <div
-                  className="hrh-card-img group/slate flex flex-col overflow-hidden rounded-xl border border-[var(--hof-border-subtle)] bg-[#0f1316] transition-all duration-300"
+                  className="hrh-card-img group/slate relative overflow-hidden rounded-2xl border border-white/12 bg-[#0b0e11] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{
                     ["--slate-accent" as string]: slateAccent,
-                    boxShadow: "0 10px 28px rgba(0,0,0,0.6)",
+                    boxShadow:
+                      "inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 34px -10px rgba(0,0,0,0.75)",
                   }}
                 >
-                  {/* Cinema clapperboard diagonal stripe bar */}
-                  <div
-                    className="h-[5px] w-full shrink-0 sm:h-[7px]"
-                    style={{
-                      background: `repeating-linear-gradient(-55deg, color-mix(in srgb, ${slateAccent} 78%, #f5e6c4) 0 9px, #12171b 9px 18px)`,
-                    }}
+                  {/* Full-bleed poster (zero cropping of faces) */}
+                  <img
+                    src={pr.src}
+                    alt={pr.title}
+                    width={720}
+                    height={480}
+                    className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slate:scale-[1.035]"
+                    style={{ maxWidth: "none" }}
+                    loading="lazy"
+                    draggable={false}
+                  />
+
+                  {/* Subtle Metaphor-inspired royal hairline corner filigree */}
+                  <span
+                    className="pointer-events-none absolute top-2 left-2 h-2.5 w-2.5 border-t border-l opacity-45 transition-opacity duration-500 group-hover/slate:opacity-95 sm:top-2.5 sm:left-2.5 sm:h-3 sm:w-3"
+                    style={{ borderColor: slateAccent }}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className="pointer-events-none absolute top-2 right-2 h-2.5 w-2.5 border-t border-r opacity-45 transition-opacity duration-500 group-hover/slate:opacity-95 sm:top-2.5 sm:right-2.5 sm:h-3 sm:w-3"
+                    style={{ borderColor: slateAccent }}
                     aria-hidden="true"
                   />
 
-                  {/* Movie-slate metadata strip (keeps poster faces 100% unobstructed) */}
-                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#111619]/95 px-2 py-1 sm:px-3 sm:py-1.5">
+                  {/* Apple TV+ bottom glass scrim + floating rank/score */}
+                  <div
+                    className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-2.5 pt-10 pb-2 sm:px-3.5 sm:pt-14 sm:pb-2.5"
+                    style={{
+                      background:
+                        "linear-gradient(to top, rgba(7,10,12,0.88) 0%, rgba(7,10,12,0.42) 52%, transparent 100%)",
+                    }}
+                  >
                     <div className="inline-flex items-center gap-1.5 sm:gap-2">
                       <span
-                        className="h-1 w-1 rotate-45 sm:h-1.5 sm:w-1.5"
-                        style={{ backgroundColor: slateAccent }}
+                        className="h-1.5 w-1.5 rotate-45 sm:h-2 sm:w-2"
+                        style={{
+                          backgroundColor: slateAccent,
+                          boxShadow: `0 0 8px ${slateAccent}`,
+                        }}
                         aria-hidden="true"
                       />
                       {pr.rank != null && (
                         <span
-                          className="font-display text-[13px] leading-none tracking-[0.06em] sm:text-[15px]"
+                          className="font-display text-[15px] leading-none tracking-[0.06em] text-[#f6d067] sm:text-[18px]"
                           style={{
-                            color: "#f5c542",
-                            textShadow: "1.5px 1.5px 0 #000",
+                            textShadow: "0 2px 10px rgba(0,0,0,0.95), 0 1px 0 rgba(0,0,0,0.9)",
                           }}
                         >
                           #{pr.rank}
@@ -785,35 +809,25 @@ export default function HelixRibbonHero({
                       )}
                       {pr.rating != null && (
                         <>
-                          <span className="h-2.5 w-px bg-white/20 sm:h-3" aria-hidden="true" />
+                          <span className="h-3 w-px bg-white/25 sm:h-3.5" aria-hidden="true" />
                           <span
-                            className="font-display text-[12px] leading-none tracking-[0.04em] text-[#f3efe6] sm:text-[14px]"
-                            style={{ textShadow: "1.5px 1.5px 0 #000" }}
+                            className="font-display text-[13px] leading-none tracking-[0.04em] text-white/95 sm:text-[15px]"
+                            style={{ textShadow: "0 2px 8px rgba(0,0,0,0.95)" }}
                           >
                             {pr.rating.toFixed(1)}
                           </span>
                         </>
                       )}
                     </div>
+
                     {pr.meta && (
-                      <span className="truncate font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--hof-muted)] sm:text-[10px]">
+                      <span
+                        className="hidden truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-white/75 sm:inline-block"
+                        style={{ textShadow: "0 1px 6px rgba(0,0,0,0.95)" }}
+                      >
                         {pr.meta}
                       </span>
                     )}
-                  </div>
-
-                  {/* Clean poster viewport */}
-                  <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
-                    <img
-                      src={pr.src}
-                      alt={pr.title}
-                      width={720}
-                      height={480}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slate:scale-[1.04]"
-                      style={{ maxWidth: "none" }}
-                      loading="lazy"
-                      draggable={false}
-                    />
                   </div>
                 </div>
                 <div
@@ -827,7 +841,7 @@ export default function HelixRibbonHero({
                   <span
                     style={{
                       filter:
-                        "drop-shadow(0 3px 0 rgba(0,0,0,0.92)) drop-shadow(0 6px 14px rgba(0,0,0,0.75))",
+                        "drop-shadow(0 2px 0 rgba(0,0,0,0.9)) drop-shadow(0 6px 14px rgba(0,0,0,0.65))",
                     }}
                   >
                     {pr.title}
