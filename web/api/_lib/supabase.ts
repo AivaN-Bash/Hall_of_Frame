@@ -17,7 +17,7 @@ export function getSupabase(requireAdminKey = false): SupabaseClient {
     throw new Error("SUPABASE_URL must be configured.");
   }
 
-  if (requireAdminKey || serviceKey) {
+  if (requireAdminKey) {
     if (!serviceKey) {
       throw new Error("SUPABASE_SERVICE_ROLE_KEY must be configured for admin writes and uploads.");
     }
@@ -29,11 +29,12 @@ export function getSupabase(requireAdminKey = false): SupabaseClient {
     return _adminClient;
   }
 
-  if (!publicKey) {
-    throw new Error("SUPABASE_SERVICE_ROLE_KEY or SUPABASE_PUBLISHABLE_KEY must be configured.");
+  const readKey = publicKey || serviceKey;
+  if (!readKey) {
+    throw new Error("SUPABASE_PUBLISHABLE_KEY or SUPABASE_SERVICE_ROLE_KEY must be configured.");
   }
   if (!_readClient) {
-    _readClient = createClient(url, publicKey, {
+    _readClient = createClient(url, readKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
   }

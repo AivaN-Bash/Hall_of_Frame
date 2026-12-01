@@ -119,7 +119,7 @@ async function getSite() {
 async function updateSite(req: Request) {
   await requireAdmin(req);
   const body = await parseJson<Record<string, unknown>>(req);
-  const sb = getSupabase();
+  const sb = getSupabase(true);
 
   const payload = {
     site_name: String(body.siteName ?? "").trim(),
@@ -193,7 +193,7 @@ async function createCategory(req: Request) {
   const name = String(body.name ?? "").trim();
   if (!name) throw new HttpError(400, "Category name is required.");
 
-  const sb = getSupabase();
+  const sb = getSupabase(true);
   const { data: existing } = await sb
     .from("categories")
     .select("sort_order")
@@ -234,7 +234,7 @@ async function updateCategory(req: Request, id: number) {
   const name = String(body.name ?? "").trim();
   if (!name) throw new HttpError(400, "Category name is required.");
 
-  const sb = getSupabase();
+  const sb = getSupabase(true);
   const { data: current } = await sb.from("categories").select("*").eq("id", id).maybeSingle();
   if (!current) throw new HttpError(404, "Category not found");
 
@@ -270,7 +270,7 @@ async function updateCategory(req: Request, id: number) {
 
 async function deleteCategory(req: Request, id: number) {
   await requireAdmin(req);
-  const sb = getSupabase();
+  const sb = getSupabase(true);
   const { data: current } = await sb.from("categories").select("id, name").eq("id", id).maybeSingle();
   if (!current) throw new HttpError(404, "Category not found");
 
@@ -294,7 +294,7 @@ async function reorderCategories(req: Request) {
   await requireAdmin(req);
   const body = await parseJson<{ items?: Array<{ id: number; sortOrder: number }> }>(req);
   const items = body.items ?? [];
-  const sb = getSupabase();
+  const sb = getSupabase(true);
 
   await Promise.all(
     items.map(async (item) => {
@@ -448,7 +448,7 @@ async function getEntryBySlug(slug: string) {
 }
 
 async function syncEntryTags(entryId: number, rawTags: unknown) {
-  const sb = getSupabase();
+  const sb = getSupabase(true);
   const names = Array.isArray(rawTags)
     ? rawTags.map((t) => String(t ?? "").trim()).filter(Boolean)
     : [];
@@ -591,11 +591,15 @@ async function updateEntry(req: Request, id: number) {
   const fields = parseEntryPayload(body);
   const sb = getSupabase(true);
 
-  const { data: current } = await sb
+  const { data: current, error: fetchErr } = await sb
     .from("entries")
     .select("id, title, slug, rank_order")
     .eq("id", id)
     .maybeSingle();
+  if (fetchErr) {
+    console.error("Supabase error in updateEntry:", fetchErr);
+    throw new HttpError(502, `Supabase auth/query failed: ${fetchErr.message} (check SUPABASE_SERVICE_ROLE_KEY in Vercel)`);
+  }
   if (!current) throw new HttpError(404, "Entry not found");
 
   let slug = current.slug as string;
@@ -636,11 +640,15 @@ async function patchEntryRating(req: Request, id: number) {
   }
 
   const sb = getSupabase(true);
-  const { data: current } = await sb
+  const { data: current, error: fetchErr } = await sb
     .from("entries")
     .select("id, slug")
     .eq("id", id)
     .maybeSingle();
+  if (fetchErr) {
+    console.error("Supabase error in patchEntryRating:", fetchErr);
+    throw new HttpError(502, `Supabase auth/query failed: ${fetchErr.message} (check SUPABASE_SERVICE_ROLE_KEY in Vercel)`);
+  }
   if (!current) throw new HttpError(404, "Entry not found");
 
   const tier = tierFromRating(rating);
@@ -657,7 +665,11 @@ async function patchEntryRating(req: Request, id: number) {
 async function deleteEntry(req: Request, id: number) {
   await requireAdmin(req);
   const sb = getSupabase(true);
-  const { data: existing } = await sb.from("entries").select("id").eq("id", id).maybeSingle();
+  const { data: existing, error: fetchErr } = await sb.from("entries").select("id").eq("id", id).maybeSingle();
+  if (fetchErr) {
+    console.error("Supabase error in deleteEntry:", fetchErr);
+    throw new HttpError(502, `Supabase auth/query failed: ${fetchErr.message} (check SUPABASE_SERVICE_ROLE_KEY in Vercel)`);
+  }
   if (!existing) throw new HttpError(404, "Entry not found");
 
   const { error } = await sb.from("entries").delete().eq("id", id);
@@ -704,7 +716,7 @@ async function uploadImage(req: Request) {
 
   const filename = `${randomUUID()}.${format.ext}`;
   const bucket = getStorageBucket();
-  const sb = getSupabase();
+  const sb = getSupabase(true);
 
   const { error } = await sb.storage.from(bucket).upload(filename, bytes, {
     contentType: format.mime,
