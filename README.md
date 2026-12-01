@@ -1,24 +1,30 @@
 # Hall of Fame
 
-> A personal full-stack media archive for series, films, anime, games, and music — pairing a scroll-choreographed 3D helix hero and frosted-glass collection folders with a Spring Boot 3 REST API and Supabase PostgreSQL + Storage backend.
+> A *DARK*-inspired personal full-stack media archive for series, films, anime, games, and music — pairing a scroll-choreographed 3D helix ribbon hero, frosted-glass collection folders, and Apple-smooth motion with a same-origin **Vercel Functions (`sin1`)** API backed by **Supabase PostgreSQL + Storage (`ap-southeast-1`)**.
 
-![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
-![Spring Boot 3.4](https://img.shields.io/badge/Spring_Boot-3.4.5-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Vercel Functions](https://img.shields.io/badge/Vercel_Functions-sin1_(Singapore)-000000?style=flat-square&logo=vercel&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%2B_Storage-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
+![Java 21](https://img.shields.io/badge/Optional_Java_API-Spring_Boot_3.4-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 
 ---
 
 ## Architecture
 
+Both the React frontend and the `/api/*` serverless backend run on the **same Vercel origin in Singapore (`sin1`)**, sitting in the same region as **Supabase (`ap-southeast-1`)** for ~140ms warm API responses, zero CORS preflight overhead, and **$0/month** hosting.
+
 ```mermaid
 flowchart LR
-    User["Browser / Mobile"] --> Web["React 19 + Vite SPA (Vercel)"]
-    Web -->|"REST / JWT (with offline fallback)"| API["Spring Boot 3.4 API (Render Docker)"]
-    API -->|"JDBC + HikariCP + Flyway"| DB[("Supabase PostgreSQL 17 (RLS Enabled)")]
-    API -->|"Supabase Storage REST"| Bucket[("Supabase Storage: posters")]
+    User["Browser / Mobile"] --> Vercel["Vercel (sin1 · Singapore)"]
+    subgraph Vercel
+        Web["React 19 + Vite SPA"]
+        Fn["TypeScript Serverless API (/api/*)"]
+    end
+    Web -->|"Same-origin REST + JWT"| Fn
+    Fn -->|"Supabase JS (ap-southeast-1)"| DB[("Supabase PostgreSQL 17 (RLS Enabled)")]
+    Fn -->|"Magic-byte validated uploads"| Bucket[("Supabase Storage: posters")]
     Web -.->|"Public CDN URLs"| Bucket
 ```
 
@@ -26,13 +32,13 @@ flowchart LR
 
 ## Highlights
 
+- ***DARK* (Winden) Aesthetic & Apple-Smooth Motion:** Rain-soaked pine/amber cave lighting, 35mm film grain overlay, geometric triquetra motif, quintic deceleration curves (`[0.22, 1, 0.36, 1]`), critically damped spring indicators, and smooth `AnimatePresence` route transitions.
 - **3D Helix Ribbon Hero:** Scroll-driven 3D poster ribbon transitioning into a color-matched closing grid with animated gradient typography and responsive mobile scaling.
 - **Glass Folder Collections:** Interactive frosted-glass category folders with procedural palette-matched marble art and fanned entry previews.
-- **Global Archive Search (`⌘K` / `Ctrl+K`):** Instant modal search across titles, collections, tags, release years, and tiers with full keyboard navigation (`↑`, `↓`, `↵`, `Esc`).
+- **Global Archive Search (`⌘K` / `Ctrl+K`):** Spring-animated search palette across titles, collections, tags, release years, and tiers with full keyboard navigation (`↑`, `↓`, `↵`, `Esc`).
 - **Tier & Tag Filtering:** URL-synced tier pills (`S` / `A` / `B` / `C`), tag chips, text search, and ranking/rating/newest sorting on category pages.
-- **Resilient Public Reads:** Falls back seamlessly to the built-in archive (`web/src/lib/fallbackData.ts`) if no API URL is set or while the backend cold-starts.
-- **In-Site Admin & Cloud Uploads:** JWT-authenticated drawers to create, edit, and reorder entries/categories, drag-and-drop poster uploads (magic-byte validated) directly to Supabase Storage (with automatic local disk fallback in dev), and toast notifications.
-- **Hardened Backend:** Stateless JWT auth, per-IP login rate limiting (5 attempts / 60s), Row Level Security (RLS) on all public Supabase tables, and structured JSON error envelopes.
+- **In-Site Admin & Cloud Uploads:** JWT-authenticated drawers to create, edit, and reorder entries/categories, drag-and-drop poster uploads (magic-byte validated) straight to Supabase Storage, and toast notifications.
+- **Resilient Public Reads:** Falls back seamlessly to the built-in archive (`web/src/lib/fallbackData.ts`) if offline or when running frontend-only without env vars.
 
 ---
 
@@ -40,10 +46,10 @@ flowchart LR
 
 | Layer | Technologies |
 | --- | --- |
-| **Frontend (`/web`)** | Vite 6, React 19, TypeScript 5.8, Tailwind CSS v4, Motion, React Router 7, Lucide Icons |
-| **Backend (`/api`)** | Java 21, Spring Boot 3.4.5, Spring Security (JWT via `jjwt`), Spring Data JPA, Flyway, HikariCP |
-| **Database & Storage** | Supabase PostgreSQL 17 (Session Pooler + RLS) & Supabase Storage (`posters` bucket); Docker PostgreSQL 16 for local dev |
-| **Hosting** | Vercel (`/web`) + Render Docker (`/api`) + Supabase |
+| **Frontend (`/web/src`)** | Vite 6, React 19, TypeScript 5.8, Tailwind CSS v4, Motion (`motion/react`), React Router 7, Lucide Icons |
+| **Production API (`/web/api`)** | Vercel Serverless Functions (Node.js, `sin1`), `@supabase/supabase-js`, `jose` (HS256 JWT) |
+| **Database & Storage** | Supabase PostgreSQL 17 (`ap-southeast-1`, Row Level Security enabled) & Supabase Storage (`posters` bucket) |
+| **Optional Java Backend (`/api`)** | Java 21, Spring Boot 3.4.5, Spring Security (JWT), Spring Data JPA, Flyway, H2 integration tests |
 
 ---
 
@@ -51,26 +57,14 @@ flowchart LR
 
 ```text
 .
-├── api/                                # Spring Boot 3.4 backend (Java 21 + Maven)
-│   ├── Dockerfile                      # Multi-stage Temurin 21 Alpine build (non-root user)
-│   ├── pom.xml
-│   └── src/
-│       ├── main/java/com/halloffame/
-│       │   ├── config/                 # SecurityConfig, StorageConfig, AppProperties
-│       │   ├── controller/             # Auth, Category, Entry, Site, Upload, Health
-│       │   ├── dto/                    # Java record request/response DTOs
-│       │   ├── entity/                 # JPA entities (Category, Entry, Tag, SiteSettings, User)
-│       │   ├── exception/              # GlobalExceptionHandler + typed ApiException hierarchy
-│       │   ├── repository/             # Spring Data JPA + Specifications
-│       │   ├── security/               # JwtService, JwtAuthFilter, LoginRateLimitFilter
-│       │   ├── seed/                   # DevSeedRunner (dev profile sample archive)
-│       │   └── service/                # Domain services + LocalStorageService / SupabaseStorageService
-│       ├── main/resources/
-│       │   ├── application.yml
-│       │   └── db/migration/           # Flyway SQL migrations (V1__init.sql)
-│       └── test/                       # H2-backed MockMvc integration tests
-├── web/                                # React 19 + TypeScript frontend
-│   ├── vercel.json                     # SPA fallback rewrites
+├── web/                                # Vercel project root (Frontend + Serverless API)
+│   ├── vercel.json                     # Pins functions to sin1 + /api/* and SPA rewrites
+│   ├── api/                            # Production Vercel Serverless API (Node.js / TS)
+│   │   ├── index.ts                    # Web API route handler (GET/POST/PUT/PATCH/DELETE)
+│   │   └── _lib/
+│   │       ├── supabase.ts             # Lazy Supabase client (service role + RLS read fallback)
+│   │       ├── auth.ts                 # HS256 JWT (jose) + timing-safe admin verification
+│   │       └── helpers.ts              # Slugs, error envelopes, magic-byte image validation
 │   └── src/
 │       ├── components/
 │       │   ├── admin/                  # Drawers + drag-and-drop ImageUploadField
@@ -78,12 +72,14 @@ flowchart LR
 │       │   ├── home/                   # HelixRibbonHero, GlassFolder
 │       │   ├── layout/                 # Navbar, CommandSearch (⌘K), Footer, ErrorBoundary
 │       │   └── ui/                     # Button, Input, Badge, Skeleton, Toast, TextGradient
-│       ├── lib/                        # api.ts, auth.tsx, site.tsx, constants.ts, types.ts, fallbackData.ts
+│       ├── lib/                        # api.ts, auth.tsx, site.tsx, motion.tsx, constants.ts, fallbackData.ts
 │       ├── pages/                      # Home, Collections, Category, Entry, About, Login, Admin
-│       └── styles/                     # tokens.css (Winden/DARK palette & fluid golden-ratio typography)
-├── docker-compose.yml                  # Optional local PostgreSQL 16
-├── render.yaml                         # Render web service blueprint (wired for Supabase)
-└── .editorconfig                       # Consistent LF / indentation rules across Java & TS
+│       └── styles/                     # tokens.css (Winden/DARK palette & fluid typography)
+├── api/                                # Optional Spring Boot 3.4 backend (Java 21 + Maven)
+│   ├── Dockerfile                      # Multi-stage Temurin 21 Alpine build
+│   └── src/                            # Controllers, services, Flyway migrations, MockMvc tests
+├── docker-compose.yml                  # Optional local PostgreSQL 16 (for Java API dev)
+└── .editorconfig                       # Consistent LF / indentation rules across TS & Java
 ```
 
 ---
@@ -92,50 +88,23 @@ flowchart LR
 
 | Method & Endpoint | Access | Description |
 | --- | --- | --- |
-| `GET /api/health` | Public | Liveness check (`status`, active `storage` provider, `timestamp`) |
+| `GET /api/health` | Public | Liveness check (`status`, `runtime: vercel-sin1`, `database`, `storage`, `timestamp`) |
 | `GET /api/site` | Public | Site identity, hero copy, About sections, and total entry count |
 | `GET /api/categories` | Public | Ordered collections with entry previews |
 | `GET /api/entries` | Public | Filterable entries (`?category=`, `?tag=`, `?tier=S\|A\|B\|C`, `?q=`, `?sort=rank\|rating\|newest`, `?featured=true`) |
 | `GET /api/entries/{slug}` | Public | Full entry review, spoiler moment, related entries, prev/next navigation |
-| `GET /api/uploads/{filename}` | Public | Serves locally stored uploads (when Supabase Storage is disabled) |
-| `POST /api/auth/login` | Public* | Authenticates admin and returns JWT (*rate-limited: 5 req/min per IP) |
+| `POST /api/auth/login` | Public | Authenticates admin and returns HS256 JWT |
 | `GET /api/auth/me` | Auth | Returns current authenticated user info |
 | `POST/PUT/DELETE /api/entries/**` | Admin | Create, update, delete, or `PATCH /api/entries/reorder` |
 | `POST/PUT/DELETE /api/categories/**` | Admin | Create, update, delete, or `PATCH /api/categories/reorder` |
 | `PUT /api/site` | Admin | Update hero copy, portrait, and About page content |
-| `POST /api/uploads` | Admin | Multipart image upload (magic-byte validated, max 5 MB) |
+| `POST /api/uploads` | Admin | Multipart image upload (magic-byte validated, max 4.5 MB) to Supabase Storage |
 
 ---
 
 ## Quick Start (Local Development)
 
-### Prerequisites
-- **Java 21+** (`JAVA_HOME` pointing to JDK 21 or 23) and **Maven 3.9+**
-- **Node.js 20+** and **npm 10+**
-- **Database:** Either Supabase PostgreSQL or **Docker Desktop** for local Postgres 16
-
-### 1. Configure Environment Files
-```bash
-cp .env.example .env
-cp api/.env.example api/.env
-cp web/.env.example web/.env
-```
-
-### 2. Start Database (Local Docker Option)
-```bash
-docker compose up -d
-```
-
-### 3. Run the API
-```bash
-cd api
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
-```
-Default local admin credentials (overridable via env vars, synced on startup):
-- **Username:** `admin`
-- **Password:** `change-me-dev-password`
-
-### 4. Run the Frontend
+### Frontend Only (Instant — uses built-in fallback archive)
 ```bash
 cd web
 npm install
@@ -143,54 +112,55 @@ npm run dev
 ```
 Open `http://localhost:5173`. Press **`⌘K` / `Ctrl+K`** anywhere to open global archive search.
 
+### Full Stack with Vercel Functions + Supabase Locally
+```bash
+cd web
+npm install
+npx vercel dev
+```
+Set your local `.env` in `web/` using the variables below (or run `npx vercel env pull`).
+
+### Optional: Running the Java / Spring Boot API Locally
+Requires **Java 21+** and **Maven 3.9+** (plus Docker Desktop for local Postgres):
+```bash
+docker compose up -d
+cd api && mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
 ---
 
-## Environment Variables
-
-### Backend (`/api`)
+## Environment Variables (Vercel `/web` Project)
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `DB_URL` | Prod | JDBC URL — for Supabase Session Pooler: `jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require` |
-| `DB_USERNAME` | Prod | Postgres username (e.g. `postgres.<project-ref>`) |
-| `DB_PASSWORD` | Prod | Postgres database password |
-| `SUPABASE_URL` | Optional | Supabase project URL (`https://<project-ref>.supabase.co`) — enables Supabase Storage |
-| `SUPABASE_SERVICE_ROLE_KEY` | Optional | Supabase secret / `service_role` key for server-side Storage uploads |
+| `SUPABASE_URL` | Yes | Supabase project URL (`https://<project-ref>.supabase.co`) |
+| `SUPABASE_PUBLISHABLE_KEY` | Yes | Publishable key (`sb_publishable_...`) for RLS-protected public reads |
+| `SUPABASE_SERVICE_ROLE_KEY` | Admin | Secret / `service_role` key (mark **Sensitive** in Vercel) for admin writes & Storage uploads |
 | `SUPABASE_STORAGE_BUCKET` | Optional | Public Storage bucket name (default: `posters`) |
-| `CORS_ALLOWED_ORIGIN` | Prod | Comma-separated allowed frontend origins (e.g. `https://web-two-theta-28.vercel.app`) |
-| `JWT_SECRET` | Prod | Long random secret used to sign JWTs |
-| `ADMIN_USERNAME` | Prod | Admin login username |
-| `ADMIN_PASSWORD` | Prod | Admin login password (BCrypt-hashed on startup) |
-| `SPRING_PROFILES_ACTIVE` | Optional | Set `dev` only to auto-seed sample entries on an empty DB |
-
-### Frontend (`/web`)
-
-| Variable | Required | Description |
-| --- | --- | --- |
-| `VITE_API_BASE_URL` | Prod | Deployed API origin (e.g. `https://hall-of-fame-api-2wvg.onrender.com`) |
+| `ADMIN_USERNAME` | Admin | Admin login username (default: `admin`) |
+| `ADMIN_PASSWORD` | Admin | Admin login password (mark **Sensitive** in Vercel) |
+| `JWT_SECRET` | Admin | Long random secret used to sign JWTs (mark **Sensitive** in Vercel) |
+| `VITE_API_BASE_URL` | Optional | Leave **empty** on Vercel so the frontend calls same-origin `/api/*` in `sin1` |
 
 ---
 
 ## Testing & Verification
 
 ```bash
-# Backend integration tests (runs against in-memory H2 in PostgreSQL mode)
-cd api && mvn test
-
 # Frontend TypeScript check + production bundle
 cd web && npm run build
+
+# Optional Java API integration tests (H2 in PostgreSQL mode)
+cd api && mvn test
 ```
 
 ---
 
 ## Deployment
 
-- **Database & Storage (Supabase):**
-  - Schema tables live in `public` with Row Level Security enabled (public `SELECT` on archive tables; `users` fully locked down).
-  - Public `posters` bucket stores uploaded cover art permanently on Supabase CDN.
-- **API (Render via `render.yaml`):**
-  - Docker web service built from `api/Dockerfile` with health check at `/api/site` (or `/api/health`).
-  - Uses Supabase Session Pooler (`port 5432`) for IPv4 compatibility and Flyway advisory-lock safety.
-- **Web (Vercel):**
+- **Database & Storage (Supabase — `ap-southeast-1`):**
+  - Tables in `public` (`categories`, `entries`, `tags`, `entry_tags`, `site_settings`, `users`) have Row Level Security enabled — public read-only on archive tables, `users` completely locked down.
+  - Public `posters` bucket serves uploaded cover art permanently via Supabase CDN.
+- **Web + API (Vercel — `sin1`):**
   - Root directory: `web`, Build command: `npm run build`, Output directory: `dist`.
-  - `web/vercel.json` handles client-side React Router rewrites.
+  - `web/vercel.json` pins serverless functions to `sin1` and rewrites `/api/*` to `/api/index` and all other paths to `/index.html`.
