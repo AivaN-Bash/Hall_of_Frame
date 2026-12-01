@@ -70,6 +70,7 @@ export default function HomePage() {
       gradient: resolveHeroGradient(e.slug),
       rank: idx + 1,
       rating: e.rating,
+      tier: e.tier,
       meta: `${e.categoryName}${e.releaseYear ? ` · ${e.releaseYear}` : ""}`,
     }));
   }, [entries]);

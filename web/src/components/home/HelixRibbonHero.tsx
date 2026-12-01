@@ -23,8 +23,10 @@ export type HelixProject = {
   rank?: number;
   /** Optional rating (0–10) shown beside the rank badge. */
   rating?: number | null;
-  /** Short slate metadata (e.g. "SERIES · 2017") shown in the movie-slate header. */
+  /** Short slate metadata (e.g. "SERIES · 2017") shown in the header. */
   meta?: string;
+  /** Tier letter (S / A / B / C) shown beside the REEL pill. */
+  tier?: string;
 };
 
 export interface HelixRibbonHeroProps {
@@ -746,88 +748,108 @@ export default function HelixRibbonHero({
         <div ref={gridRef} className="hrh-grid">
           {tiles.map((pr, i) => {
             const slateAccent = pr.accent || "#e0a82e";
+            const reelNum = String(pr.rank ?? i + 1).padStart(2, "0");
             const cardContent = (
               <>
                 <div
-                  className="hrh-card-img group/slate relative overflow-hidden rounded-2xl border border-white/12 bg-[#0b0e11] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className="hrh-card-img group/slate flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#101518] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{
                     ["--slate-accent" as string]: slateAccent,
                     boxShadow:
-                      "inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 34px -10px rgba(0,0,0,0.75)",
+                      "inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 34px -10px rgba(0,0,0,0.8)",
                   }}
                 >
-                  {/* Full-bleed poster (zero cropping of faces) */}
-                  <img
-                    src={pr.src}
-                    alt={pr.title}
-                    width={720}
-                    height={480}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slate:scale-[1.035]"
-                    style={{ maxWidth: "none" }}
-                    loading="lazy"
-                    draggable={false}
-                  />
-
-                  {/* Subtle Metaphor-inspired royal hairline corner filigree */}
-                  <span
-                    className="pointer-events-none absolute top-2 left-2 h-2.5 w-2.5 border-t border-l opacity-45 transition-opacity duration-500 group-hover/slate:opacity-95 sm:top-2.5 sm:left-2.5 sm:h-3 sm:w-3"
-                    style={{ borderColor: slateAccent }}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className="pointer-events-none absolute top-2 right-2 h-2.5 w-2.5 border-t border-r opacity-45 transition-opacity duration-500 group-hover/slate:opacity-95 sm:top-2.5 sm:right-2.5 sm:h-3 sm:w-3"
-                    style={{ borderColor: slateAccent }}
-                    aria-hidden="true"
-                  />
-
-                  {/* Apple TV+ bottom glass scrim + floating rank/score */}
-                  <div
-                    className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-2.5 pt-10 pb-2 sm:px-3.5 sm:pt-14 sm:pb-2.5"
-                    style={{
-                      background:
-                        "linear-gradient(to top, rgba(7,10,12,0.88) 0%, rgba(7,10,12,0.42) 52%, transparent 100%)",
-                    }}
-                  >
-                    <div className="inline-flex items-center gap-1.5 sm:gap-2">
+                  {/* Top Header Bar (Ref 2 exact layout: REEL 01 + Tier pill left, Score · Meta right) */}
+                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#12181c] px-2.5 py-1.5 sm:px-3.5 sm:py-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
                       <span
-                        className="h-1.5 w-1.5 rotate-45 sm:h-2 sm:w-2"
-                        style={{
-                          backgroundColor: slateAccent,
-                          boxShadow: `0 0 8px ${slateAccent}`,
-                        }}
-                        aria-hidden="true"
-                      />
-                      {pr.rank != null && (
-                        <span
-                          className="font-display text-[15px] leading-none tracking-[0.06em] text-[#f6d067] sm:text-[18px]"
-                          style={{
-                            textShadow: "0 2px 10px rgba(0,0,0,0.95), 0 1px 0 rgba(0,0,0,0.9)",
-                          }}
-                        >
-                          #{pr.rank}
+                        className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold italic uppercase tracking-[0.07em] text-[#090c0e] sm:px-2.5 sm:text-[11px]"
+                        style={{ backgroundColor: slateAccent }}
+                      >
+                        REEL {reelNum}
+                      </span>
+                      {pr.tier && (
+                        <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[9px] font-extrabold italic uppercase tracking-[0.06em] text-[var(--hof-text-soft)] sm:text-[10px]">
+                          {pr.tier} TIER
                         </span>
                       )}
-                      {pr.rating != null && (
-                        <>
-                          <span className="h-3 w-px bg-white/25 sm:h-3.5" aria-hidden="true" />
-                          <span
-                            className="font-display text-[13px] leading-none tracking-[0.04em] text-white/95 sm:text-[15px]"
-                            style={{ textShadow: "0 2px 8px rgba(0,0,0,0.95)" }}
-                          >
-                            {pr.rating.toFixed(1)}
-                          </span>
-                        </>
-                      )}
+                    </div>
+                    <span className="truncate text-[10px] font-bold italic text-[var(--hof-text-soft)] sm:text-[11px]">
+                      {pr.rating != null ? pr.rating.toFixed(1) : ""}
+                      {pr.rating != null && pr.meta ? " · " : ""}
+                      {pr.meta ?? ""}
+                    </span>
+                  </div>
+
+                  {/* Poster with subtle 35mm film-strip sprocket rails (Ref 1 + Ref 2 fusion) */}
+                  <div className="flex min-h-0 flex-1 overflow-hidden bg-[#080b0d]">
+                    {/* Left 35mm film rail */}
+                    <div
+                      className="flex w-2 shrink-0 flex-col items-center justify-around bg-[#080b0d] py-1.5 sm:w-2.5"
+                      aria-hidden="true"
+                    >
+                      {[0, 1, 2, 3, 4].map((dot) => (
+                        <span
+                          key={dot}
+                          className="h-2 w-1 rounded-[1.5px] bg-white/15 transition-colors duration-500 group-hover/slate:bg-[color-mix(in_srgb,var(--slate-accent)_60%,rgba(255,255,255,0.25))]"
+                        />
+                      ))}
                     </div>
 
-                    {pr.meta && (
-                      <span
-                        className="hidden truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-white/75 sm:inline-block"
-                        style={{ textShadow: "0 1px 6px rgba(0,0,0,0.95)" }}
+                    {/* Poster image + bottom-left title + bottom-right circular play/arrow button */}
+                    <div className="relative min-w-0 flex-1 overflow-hidden bg-black">
+                      <img
+                        src={pr.src}
+                        alt={pr.title}
+                        width={720}
+                        height={480}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slate:scale-[1.045]"
+                        style={{ maxWidth: "none" }}
+                        loading="lazy"
+                        draggable={false}
+                      />
+
+                      <div
+                        className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-2.5 pt-10 pb-2 sm:px-3.5 sm:pt-12 sm:pb-2.5"
+                        style={{
+                          background:
+                            "linear-gradient(to top, rgba(7,10,12,0.88) 0%, rgba(7,10,12,0.35) 55%, transparent 100%)",
+                        }}
                       >
-                        {pr.meta}
-                      </span>
-                    )}
+                        <span
+                          className="truncate text-[12px] font-extrabold italic tracking-[-0.01em] text-white sm:text-[14px]"
+                          style={{ textShadow: "0 2px 8px rgba(0,0,0,0.95)" }}
+                        >
+                          {pr.title}
+                        </span>
+                        <span
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#090c0e] shadow-md transition-transform duration-300 group-hover/slate:scale-110 sm:h-7 sm:w-7"
+                          style={{ backgroundColor: slateAccent }}
+                          aria-hidden="true"
+                        >
+                          <svg
+                            viewBox="0 0 16 16"
+                            fill="currentColor"
+                            className="ml-0.5 h-3 w-3 sm:h-3.5 sm:w-3.5"
+                          >
+                            <path d="M4.5 3.2L12.8 8L4.5 12.8V3.2Z" />
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Right 35mm film rail */}
+                    <div
+                      className="flex w-2 shrink-0 flex-col items-center justify-around bg-[#080b0d] py-1.5 sm:w-2.5"
+                      aria-hidden="true"
+                    >
+                      {[0, 1, 2, 3, 4].map((dot) => (
+                        <span
+                          key={dot}
+                          className="h-2 w-1 rounded-[1.5px] bg-white/15 transition-colors duration-500 group-hover/slate:bg-[color-mix(in_srgb,var(--slate-accent)_60%,rgba(255,255,255,0.25))]"
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
                 <div
