@@ -77,27 +77,34 @@
   }
 
   /* ─── Typographic hierarchy ─────────────────────────────────── */
-  h1, .h1 {
+  /* Primary display (Impact / Anton): positive tracking so condensed glyphs breathe */
+  h1, .h1, .font-display {
     font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    letter-spacing: 0.035em;
+    word-spacing: 0.06em;
+  }
+
+  h1, .h1 {
     font-size: var(--hof-step-4);
     font-weight: 400;
     line-height: var(--hof-leading-tight);
-    letter-spacing: var(--hof-tracking-tight);
     text-transform: uppercase;
   }
 
+  /* Secondary headings: bold energetic italic sans (Ref 3 vibe) */
   h2, .h2 {
     font-size: var(--hof-step-2);
-    font-weight: 700;
+    font-weight: 800;
     line-height: var(--hof-leading-heading);
-    letter-spacing: var(--hof-tracking-tight);
+    letter-spacing: -0.01em;
   }
 
   h3, .h3 {
     font-size: var(--hof-step-1);
-    font-weight: 600;
+    font-weight: 700;
+    font-style: italic;
     line-height: var(--hof-leading-snug);
-    letter-spacing: var(--hof-tracking-normal);
+    letter-spacing: 0;
   }
 
   h4, .h4 {

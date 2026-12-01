@@ -138,7 +138,7 @@ export default function HomePage() {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--hof-border-subtle)] pb-4">
             <div>
               <h2
-                className="font-display uppercase tracking-normal text-[var(--hof-text)]"
+                className="font-display uppercase tracking-[0.035em] text-[var(--hof-text)]"
                 style={{ fontSize: "var(--hof-step-3)", lineHeight: "var(--hof-leading-tight)" }}
               >
                 {showcaseSort === "rating"
@@ -215,7 +215,7 @@ export default function HomePage() {
         <div className="mb-12 flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--hof-border-subtle)] pb-4">
           <div>
             <h2
-              className="font-display uppercase tracking-normal text-[var(--hof-text)]"
+              className="font-display uppercase tracking-[0.035em] text-[var(--hof-text)]"
               style={{ fontSize: "var(--hof-step-3)", lineHeight: "var(--hof-leading-tight)" }}
             >
               Collections

@@ -285,7 +285,7 @@ export default function AdminPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--hof-border-subtle)] pb-6">
         <div>
-          <h1 className="font-display text-3xl uppercase tracking-tight text-[var(--hof-text)] sm:text-4xl">
+          <h1 className="font-display text-3xl uppercase tracking-[0.035em] text-[var(--hof-text)] sm:text-4xl">
             Studio
           </h1>
           <p className="mt-1 text-xs text-[var(--hof-muted)]">

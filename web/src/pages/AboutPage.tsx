@@ -21,7 +21,7 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
       <div className="mb-10 flex items-center justify-between gap-4">
-        <h1 className="font-display uppercase tracking-tight text-[var(--hof-text)]" style={{ fontSize: 'var(--hof-step-4)', lineHeight: 'var(--hof-leading-tight)' }}>
+        <h1 className="font-display uppercase tracking-[0.035em] text-[var(--hof-text)]" style={{ fontSize: 'var(--hof-step-4)', lineHeight: 'var(--hof-leading-tight)' }}>
           About
         </h1>
         {isAdmin && (

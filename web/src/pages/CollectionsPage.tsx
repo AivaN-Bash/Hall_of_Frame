@@ -59,7 +59,7 @@ export default function CollectionsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <div className="mb-12 flex flex-col items-center gap-4 text-center">
-        <h1 className="font-display uppercase tracking-tight text-[var(--hof-text)]" style={{ fontSize: 'var(--hof-step-4)', lineHeight: 'var(--hof-leading-tight)' }}>
+        <h1 className="font-display uppercase tracking-[0.035em] text-[var(--hof-text)]" style={{ fontSize: 'var(--hof-step-4)', lineHeight: 'var(--hof-leading-tight)' }}>
           Collections
         </h1>
         <p className="text-[var(--hof-muted)]" style={{ fontSize: 'var(--hof-step--1)', lineHeight: 'var(--hof-leading-body)' }}>

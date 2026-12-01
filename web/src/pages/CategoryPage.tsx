@@ -129,7 +129,7 @@ export default function CategoryPage() {
           </Link>
           <div className="mt-2 flex flex-wrap items-baseline gap-3">
             <h1
-              className="font-display uppercase tracking-tight text-[var(--hof-text)]"
+              className="font-display uppercase tracking-[0.035em] text-[var(--hof-text)]"
               style={{ fontSize: "var(--hof-step-4)", lineHeight: "var(--hof-leading-tight)" }}
             >
               {category?.name || slug}
