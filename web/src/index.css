@@ -76,6 +76,54 @@
       0 0 32px -4px color-mix(in srgb, var(--slate-accent, var(--hof-accent-light)) 34%, transparent) !important;
   }
 
+  /* Animated golden light wave gliding smoothly around the #1 Highest Rated frame */
+  @property --hof-beam-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  @keyframes hof-beam-orbit {
+    to {
+      --hof-beam-angle: 360deg;
+    }
+  }
+
+  .hof-rank1-wave {
+    position: relative;
+  }
+
+  .hof-rank1-wave::before {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+      from var(--hof-beam-angle),
+      transparent 0deg,
+      transparent 230deg,
+      color-mix(in srgb, var(--hof-accent-light) 35%, transparent) 275deg,
+      #ffe082 315deg,
+      color-mix(in srgb, var(--hof-accent-light) 45%, transparent) 345deg,
+      transparent 360deg
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: hof-beam-orbit 5.5s linear infinite;
+    z-index: 20;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hof-rank1-wave::before {
+      animation: none;
+    }
+  }
+
   /* ─── Typographic hierarchy ─────────────────────────────────── */
   /* Primary display (Impact / Anton): positive tracking so condensed glyphs breathe */
   h1, .h1, .font-display {

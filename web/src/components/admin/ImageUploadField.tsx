@@ -1,15 +1,17 @@
 import * as React from "react";
-import { Cloud, Upload, X } from "lucide-react";
+import { Cloud, Crop, Upload, X } from "lucide-react";
 import { api, resolveAssetUrl } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
+import { ImageCropModal } from "./ImageCropModal";
 
 interface ImageUploadFieldProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  aspect?: number; // default 3/2 for posters
 }
 
 export function ImageUploadField({
@@ -17,11 +19,13 @@ export function ImageUploadField({
   value,
   onChange,
   placeholder = "https://... or drop an image below",
+  aspect = 3 / 2,
 }: ImageUploadFieldProps) {
   const fileRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const [uploading, setUploading] = React.useState(false);
   const [dragging, setDragging] = React.useState(false);
+  const [pendingFile, setPendingFile] = React.useState<File | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
   const uploadFile = async (file: File) => {
@@ -45,18 +49,19 @@ export function ImageUploadField({
     }
   };
 
-  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    await uploadFile(file);
+    setPendingFile(file);
+    if (fileRef.current) fileRef.current.value = "";
   };
 
-  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragging(false);
     const file = e.dataTransfer.files?.[0];
     if (!file) return;
-    await uploadFile(file);
+    setPendingFile(file);
   };
 
   const isSupabaseUrl = value.includes(".supabase.co/storage/");
@@ -95,8 +100,8 @@ export function ImageUploadField({
           onClick={() => fileRef.current?.click()}
           className="shrink-0 gap-1.5"
         >
-          <Upload className="h-3.5 w-3.5" />
-          {uploading ? "Uploading..." : "Upload"}
+          <Crop className="h-3.5 w-3.5" />
+          {uploading ? "Uploading..." : "Crop & Upload"}
         </Button>
       </div>
 
@@ -108,7 +113,7 @@ export function ImageUploadField({
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`relative overflow-hidden rounded-lg border border-dashed transition-colors ${
+        className={`relative overflow-hidden rounded-xl border border-dashed transition-colors ${
           dragging
             ? "border-[var(--hof-accent-light)] bg-[var(--hof-accent-deep)]/30"
             : "border-[var(--hof-border-subtle)] bg-[var(--hof-bg)]"
@@ -119,30 +124,50 @@ export function ImageUploadField({
             <img
               src={resolveAssetUrl(value)}
               alt="Preview"
-              className="h-32 w-full object-cover"
+              className="h-36 w-full object-cover"
             />
-            <button
-              type="button"
-              onClick={() => onChange("")}
-              className="absolute top-2 right-2 cursor-pointer rounded-full bg-black/70 p-1 text-[var(--hof-text)] backdrop-blur-sm transition-colors hover:bg-black"
-              aria-label="Clear image"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
+            <div className="absolute top-2 right-2 flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-[var(--hof-text)] backdrop-blur-sm transition-colors hover:bg-black"
+              >
+                <Crop className="h-3 w-3 text-[var(--hof-accent-light)]" />
+                Replace
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange("")}
+                className="cursor-pointer rounded-full bg-black/75 p-1 text-[var(--hof-text)] backdrop-blur-sm transition-colors hover:bg-black"
+                aria-label="Clear image"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         ) : (
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="flex h-20 w-full cursor-pointer flex-col items-center justify-center gap-1 text-xs text-[var(--hof-muted)] hover:text-[var(--hof-text)]"
+            className="flex h-24 w-full cursor-pointer flex-col items-center justify-center gap-1 text-xs text-[var(--hof-muted)] hover:text-[var(--hof-text)]"
           >
             <Upload className="h-4 w-4 text-[var(--hof-accent-light)]" />
-            <span>Drop a PNG, JPEG, WebP, or GIF here (max 5 MB)</span>
+            <span>Drop an image here to crop &amp; upload (PNG, JPEG, WebP, GIF)</span>
           </button>
         )}
       </div>
 
       {error && <p className="text-xs text-[var(--danger)]">{error}</p>}
+
+      <ImageCropModal
+        file={pendingFile}
+        aspect={aspect}
+        onCancel={() => setPendingFile(null)}
+        onConfirm={(croppedFile) => {
+          setPendingFile(null);
+          void uploadFile(croppedFile);
+        }}
+      />
     </div>
   );
 }

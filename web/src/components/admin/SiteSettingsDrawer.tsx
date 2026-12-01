@@ -128,6 +128,7 @@ export function SiteSettingsDrawer({
             label="Portrait (upload or URL)"
             value={portraitUrl}
             onChange={setPortraitUrl}
+            aspect={4 / 5}
           />
         </div>
 

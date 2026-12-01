@@ -749,32 +749,36 @@ export default function HelixRibbonHero({
           {tiles.map((pr, i) => {
             const slateAccent = pr.accent || "#e0a82e";
             const reelNum = String(pr.rank ?? i + 1).padStart(2, "0");
+            const isTopOne = pr.rank === 1;
             const cardContent = (
               <>
                 <div
-                  className="hrh-card-img group/slate flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#101518] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className={`hrh-card-img group/slate flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#101518] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isTopOne ? "hof-rank1-wave" : ""
+                  }`}
                   style={{
                     ["--slate-accent" as string]: slateAccent,
-                    boxShadow:
-                      "inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 34px -10px rgba(0,0,0,0.8)",
+                    boxShadow: isTopOne
+                      ? "inset 0 1px 0 rgba(255,255,255,0.2), 0 16px 38px -10px rgba(0,0,0,0.85), 0 0 28px -6px rgba(224,168,46,0.28)"
+                      : "inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 34px -10px rgba(0,0,0,0.8)",
                   }}
                 >
-                  {/* Top Header Bar (Ref 2 exact layout: REEL 01 + Tier pill left, Score · Meta right) */}
-                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#12181c] px-2.5 py-1.5 sm:px-3.5 sm:py-2">
+                  {/* Top Header Bar (clear, readable on both mobile & desktop) */}
+                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#12181c] px-2.5 py-2 sm:px-3.5 sm:py-2.5">
                     <div className="flex items-center gap-1.5 sm:gap-2">
                       <span
-                        className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold italic uppercase tracking-[0.07em] text-[#090c0e] sm:px-2.5 sm:text-[11px]"
+                        className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-extrabold italic uppercase tracking-[0.06em] text-[#090c0e] sm:px-2.5 sm:py-1 sm:text-[12px]"
                         style={{ backgroundColor: slateAccent }}
                       >
                         REEL {reelNum}
                       </span>
                       {pr.tier && (
-                        <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[9px] font-extrabold italic uppercase tracking-[0.06em] text-[var(--hof-text-soft)] sm:text-[10px]">
+                        <span className="inline-flex items-center rounded-full border border-white/18 bg-white/8 px-2 py-0.5 text-[10px] font-extrabold italic uppercase tracking-[0.05em] text-[var(--hof-text)] sm:px-2.5 sm:py-0.5 sm:text-[11px]">
                           {pr.tier} TIER
                         </span>
                       )}
                     </div>
-                    <span className="truncate text-[10px] font-bold italic text-[var(--hof-text-soft)] sm:text-[11px]">
+                    <span className="truncate text-[11px] font-bold italic text-[var(--hof-text)] sm:text-[12.5px]">
                       {pr.rating != null ? pr.rating.toFixed(1) : ""}
                       {pr.rating != null && pr.meta ? " · " : ""}
                       {pr.meta ?? ""}

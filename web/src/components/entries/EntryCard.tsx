@@ -36,6 +36,7 @@ function FilmRail({ accent }: { accent: string }) {
 export function EntryCard({ entry, index = 0 }: EntryCardProps) {
   const accent = entry.accentColor || "var(--hof-accent-light)";
   const reelNum = String(entry.rankOrder > 0 ? entry.rankOrder : index + 1).padStart(2, "0");
+  const isRankOne = entry.rankOrder === 1;
 
   return (
     <motion.div
@@ -50,22 +51,26 @@ export function EntryCard({ entry, index = 0 }: EntryCardProps) {
       <Link
         to={`/entry/${entry.slug}`}
         style={{ ["--card-accent" as string]: accent }}
-        className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/12 bg-[var(--hof-card)]/95 transition-all duration-300 hover:border-[var(--card-accent)] hover:shadow-[0_18px_38px_-12px_rgba(0,0,0,0.85),0_0_24px_-6px_color-mix(in_srgb,var(--card-accent)_32%,transparent)]"
+        className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/12 bg-[var(--hof-card)]/95 transition-all duration-300 hover:border-[var(--card-accent)] hover:shadow-[0_18px_38px_-12px_rgba(0,0,0,0.85),0_0_24px_-6px_color-mix(in_srgb,var(--card-accent)_32%,transparent)] ${
+          isRankOne
+            ? "hof-rank1-wave shadow-[0_12px_32px_-10px_rgba(0,0,0,0.8),0_0_26px_-8px_rgba(224,168,46,0.28)]"
+            : ""
+        }`}
       >
-        {/* Top Metadata Strip (Ref 2 layout adapted to Winden/DARK palette) */}
-        <div className="flex items-center justify-between gap-2 border-b border-white/8 bg-[#0e1316] px-2.5 py-2 sm:px-3">
+        {/* Top Metadata Strip (larger, higher-contrast details for desktop & mobile) */}
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0e1316] px-2.5 py-2 sm:px-3.5 sm:py-2.5">
           <div className="flex items-center gap-1.5">
             <span
-              className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold italic uppercase tracking-[0.07em] text-[#090c0e]"
+              className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-extrabold italic uppercase tracking-[0.06em] text-[#090c0e] sm:px-2.5 sm:text-[12px]"
               style={{ backgroundColor: accent }}
             >
               REEL {reelNum}
             </span>
-            <span className="rounded-md border border-white/12 bg-white/5 px-1.5 py-0.5 text-[10px] font-extrabold italic uppercase tracking-wider text-[var(--hof-text)]">
+            <span className="rounded-md border border-white/18 bg-white/8 px-2 py-0.5 text-[11px] font-extrabold italic uppercase tracking-wider text-[var(--hof-text)] sm:text-[12px]">
               {entry.tier}
             </span>
           </div>
-          <span className="truncate text-[10px] font-bold italic text-[var(--hof-muted)] sm:text-[11px]">
+          <span className="truncate text-[11px] font-bold italic text-[var(--hof-text)] sm:text-[12.5px]">
             {entry.rating != null ? `${entry.rating.toFixed(1)}` : ""}
             {entry.rating != null && entry.releaseYear ? " · " : ""}
             {entry.releaseYear ?? entry.categoryName}

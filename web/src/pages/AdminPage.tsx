@@ -3,6 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 import {
   ArrowDown,
   ArrowUp,
+  Camera,
   FolderPlus,
   Minus,
   Pencil,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { CategoryFormDrawer } from "@/components/admin/CategoryFormDrawer";
 import { EntryFormDrawer } from "@/components/admin/EntryFormDrawer";
+import { ImageCropModal } from "@/components/admin/ImageCropModal";
 import { SiteSettingsDrawer } from "@/components/admin/SiteSettingsDrawer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,6 +57,11 @@ export default function AdminPage() {
   const [ratingDrafts, setRatingDrafts] = React.useState<Record<number, string>>({});
   const [savingEntryId, setSavingEntryId] = React.useState<number | null>(null);
   const [reorderingCats, setReorderingCats] = React.useState(false);
+
+  // 1-click inline poster photo crop & replace
+  const photoInputRef = React.useRef<HTMLInputElement>(null);
+  const [photoTargetEntry, setPhotoTargetEntry] = React.useState<EntrySummary | null>(null);
+  const [pendingPhotoFile, setPendingPhotoFile] = React.useState<File | null>(null);
 
   const loadAll = React.useCallback(async () => {
     try {
@@ -190,6 +197,50 @@ export default function AdminPage() {
     const next = Math.round(Math.max(0, Math.min(10, base + delta)) * 10) / 10;
     setRatingDrafts((prev) => ({ ...prev, [entry.id]: next.toFixed(1) }));
     void commitInlineRating(entry, next);
+  };
+
+  const handleQuickPhotoClick = (entry: EntrySummary) => {
+    setPhotoTargetEntry(entry);
+    photoInputRef.current?.click();
+  };
+
+  const handleQuickPhotoCropped = async (croppedFile: File) => {
+    const target = photoTargetEntry;
+    setPendingPhotoFile(null);
+    setPhotoTargetEntry(null);
+    if (!target) return;
+
+    setSavingEntryId(target.id);
+    try {
+      const [uploaded, detail] = await Promise.all([
+        api.uploadImage(croppedFile),
+        api.getEntryBySlug(target.slug),
+      ]);
+      await api.updateEntry(detail.id, {
+        categoryId: detail.categoryId,
+        title: detail.title,
+        releaseYear: detail.releaseYear,
+        posterUrl: uploaded.url,
+        accentColor: detail.accentColor,
+        tagline: detail.tagline,
+        rating: detail.rating,
+        tier: tierFromRating(detail.rating, detail.tier),
+        whyHooked: detail.whyHooked,
+        favoriteMoment: detail.favoriteMoment,
+        favoriteQuoteOrChar: detail.favoriteQuoteOrChar,
+        featured: detail.featured,
+        rankOrder: detail.rankOrder,
+        tags: detail.tags.map((t) => t.name),
+      });
+      await loadAll();
+      toast(`Updated poster photo for "${detail.title}".`);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Failed to update poster photo";
+      setError(msg);
+      toast(msg, "error");
+    } finally {
+      setSavingEntryId(null);
+    }
   };
 
   const handleEditEntry = async (slug: string) => {
@@ -495,7 +546,13 @@ export default function AdminPage() {
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
-                              <div className="h-9 w-13 shrink-0 overflow-hidden rounded-md border border-[var(--hof-border-subtle)] bg-[var(--hof-shadow)]">
+                              <button
+                                type="button"
+                                onClick={() => handleQuickPhotoClick(e)}
+                                title="Click to crop & replace poster photo"
+                                className="group/thumb relative h-10 w-14 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[var(--hof-border-subtle)] bg-[var(--hof-shadow)] transition-colors hover:border-[var(--hof-accent-light)]"
+                                aria-label={`Change poster photo for ${e.title}`}
+                              >
                                 {e.posterUrl ? (
                                   <img
                                     src={resolveAssetUrl(e.posterUrl)}
@@ -507,7 +564,10 @@ export default function AdminPage() {
                                     {e.title.charAt(0)}
                                   </div>
                                 )}
-                              </div>
+                                <span className="absolute inset-0 flex items-center justify-center bg-black/65 opacity-0 transition-opacity group-hover/thumb:opacity-100">
+                                  <Camera className="h-3.5 w-3.5 text-[var(--hof-accent-light)]" />
+                                </span>
+                              </button>
                               <div className="min-w-0">
                                 <Link
                                   to={`/entry/${e.slug}`}
@@ -767,6 +827,28 @@ export default function AdminPage() {
         open={siteDrawerOpen}
         onClose={() => setSiteDrawerOpen(false)}
         focusSection="hero"
+      />
+
+      {/* Hidden file input + cropper for 1-click inline poster replacement */}
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        className="hidden"
+        onChange={(ev) => {
+          const f = ev.target.files?.[0];
+          if (f) setPendingPhotoFile(f);
+          if (photoInputRef.current) photoInputRef.current.value = "";
+        }}
+      />
+      <ImageCropModal
+        file={pendingPhotoFile}
+        aspect={3 / 2}
+        onCancel={() => {
+          setPendingPhotoFile(null);
+          setPhotoTargetEntry(null);
+        }}
+        onConfirm={(croppedFile) => void handleQuickPhotoCropped(croppedFile)}
       />
     </div>
   );
