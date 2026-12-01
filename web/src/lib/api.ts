@@ -78,7 +78,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     if (!contentType.includes("application/json") && text.trimStart().startsWith("<")) {
       throw new ApiError(
         res.status || 503,
-        "Backend API is not connected yet. Deploy /api and set VITE_API_BASE_URL in Vercel.",
+        "API is temporarily unavailable. Please try again in a moment.",
       );
     }
     try {
@@ -95,7 +95,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     if (res.status === 405 && !BASE_URL) {
       throw new ApiError(
         405,
-        "Backend API is not connected yet. Deploy /api and set VITE_API_BASE_URL in Vercel.",
+        "API route method not allowed. Please check deployment configuration.",
       );
     }
     const message = data?.message || `Request failed (${res.status})`;
