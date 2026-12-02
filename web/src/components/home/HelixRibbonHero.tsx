@@ -156,14 +156,18 @@ const CSS = [
   ".hrh-root{position:relative;width:100%;isolation:isolate;--hrh-nav-h:64px}",
   "@media (min-width:768px){.hrh-root{--hrh-nav-h:74px}}",
   ".hrh-root img{max-width:none;display:block}",
-  ".hrh-stage{position:sticky;top:var(--hrh-nav-h);overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:clamp(16px,2.2vw,32px);font-family:'Inter Tight',ui-sans-serif,system-ui,sans-serif}",
-  ".hrh-view{position:absolute;inset:0;perspective-origin:50% 50%}",
+  ".hrh-stage{position:sticky;top:var(--hrh-nav-h);overflow:hidden;color:var(--hrh-fg);background:radial-gradient(ellipse 74% 58% at 50% 42%,rgba(224,168,46,0.13) 0%,rgba(56,189,248,0.045) 40%,transparent 72%),var(--hrh-bg);--hrh-g:clamp(16px,2.2vw,32px);font-family:'Inter Tight',ui-sans-serif,system-ui,sans-serif}",
+  ".hrh-grain{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.055;background-image:radial-gradient(rgba(255,255,255,0.85) 0.7px,transparent 0.7px);background-size:4px 4px;mix-blend-mode:overlay}",
+  ".hrh-topmeta{position:absolute;left:50%;top:clamp(16px,2.4vw,28px);transform:translateX(-50%);z-index:4;width:min(calc(100% - 2 * var(--hrh-g)),1152px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.1);pointer-events:none}",
+  ".hrh-sticker{display:inline-flex;align-items:center;gap:6px;transform:rotate(-3deg);padding:5px 14px;border-radius:999px;background:var(--hof-accent-light);color:#090c0e;border:2px solid #090c0e;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;box-shadow:3px 3px 0 rgba(0,0,0,0.8)}",
+  ".hrh-issue{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,237,228,0.58);white-space:nowrap}",
+  ".hrh-view{position:absolute;inset:0;perspective-origin:50% 50%;z-index:2}",
   ".hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}",
   ".hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}",
   ".hrh-slice{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;backface-visibility:hidden}",
-  ".hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1;letter-spacing:-0.005em;text-transform:uppercase}",
+  ".hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1;letter-spacing:.025em;text-transform:uppercase;filter:drop-shadow(0 6px 0 rgba(0,0,0,0.9)) drop-shadow(0 18px 36px rgba(0,0,0,0.72))}",
   ".hrh-ch{display:inline-block}",
-  ".hrh-port{position:absolute;left:0;top:0;overflow:hidden;background:var(--hof-surface);border-radius:6px}",
+  ".hrh-port{position:absolute;left:0;top:0;overflow:hidden;background:var(--hof-surface);border-radius:14px;border:2px solid rgba(255,255,255,0.22);box-shadow:0 18px 40px -10px rgba(0,0,0,0.9),0 0 28px -8px rgba(224,168,46,0.35)}",
   ".hrh-root:not([data-ready=true]) .hrh-view,.hrh-root:not([data-ready=true]) .hrh-count,.hrh-root:not([data-ready=true]) .hrh-fade{visibility:hidden}",
   ".hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.2,.75,.2,1) both}",
   ".hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.2,.75,.2,1) .32s both}",
@@ -174,10 +178,13 @@ const CSS = [
   ".hrh-nav a:hover{opacity:.7}",
   ".hrh-links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:.7em;white-space:nowrap}",
   ".hrh-links span{opacity:.75}",
-  ".hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g)}",
-  ".hrh-bio{margin:0;max-width:26em;font-size:clamp(14px,1.3vw,19px);font-weight:600;line-height:1.28;letter-spacing:-0.01em;color:var(--hof-text-soft)}",
-  ".hrh-hint{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--hof-muted)}",
-  ".hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--hof-muted)}",
+  ".hrh-foot{position:absolute;left:50%;bottom:clamp(18px,2.8vw,32px);transform:translateX(-50%);width:min(calc(100% - 2 * var(--hrh-g)),1152px);z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}",
+  ".hrh-bio{margin:0;max-width:28em;padding-left:14px;border-left:3px solid var(--hof-accent-light);font-size:clamp(13.5px,1.2vw,17px);font-weight:600;line-height:1.38;letter-spacing:-0.01em;color:#e8e5dc}",
+  ".hrh-scroll-cta{display:inline-flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;border:1.5px solid rgba(224,168,46,0.55);background:rgba(14,19,24,0.82);backdrop-filter:blur(10px);color:#f7f5ee;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:0 10px 28px -8px rgba(0,0,0,0.85),0 0 22px -6px rgba(224,168,46,0.32);transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s}",
+  ".hrh-scroll-cta:hover{transform:translateY(-2px);border-color:var(--hof-accent-light);box-shadow:0 14px 32px -8px rgba(0,0,0,0.9),0 0 28px -4px rgba(224,168,46,0.5)}",
+  ".hrh-scroll-dot{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:var(--hof-accent-light);color:#090c0e;font-size:14px;font-weight:900;animation:hrh-bounce 1.8s ease-in-out infinite}",
+  ".hrh-count{position:absolute;left:0;top:0;z-index:3;font-family:'Caveat',cursive;font-size:clamp(1.25rem,1.9vw,1.95rem);font-weight:700;line-height:1;white-space:nowrap;color:var(--hof-accent-light);transform-origin:0 50%;filter:drop-shadow(0 3px 10px rgba(0,0,0,0.85))}",
+  "@keyframes hrh-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}",
   ".hrh-grid-head{position:absolute;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;opacity:0;pointer-events:none}",
   ".hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}",
   ".hrh-card{position:absolute;left:0;top:0;opacity:0;color:inherit;text-decoration:none;display:block}",
@@ -193,8 +200,8 @@ const CSS = [
   "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
   "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
-  "@media (max-width:719px){.hrh-links{display:none}.hrh-cap{padding-top:7px}}",
-  "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-cap span{animation:none}.hrh-card-img img{transition:none}}",
+  "@media (max-width:719px){.hrh-links,.hrh-issue{display:none}.hrh-cap{padding-top:7px}.hrh-foot{flex-direction:column;align-items:flex-start;gap:14px}.hrh-scroll-cta{padding:7px 9px 7px 14px;font-size:11px}}",
+  "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-cap span,.hrh-scroll-dot{animation:none}.hrh-card-img img{transition:none}}",
 ].join("\n");
 
 const px = (v: number) => v.toFixed(2) + "px";
@@ -238,6 +245,7 @@ export default function HelixRibbonHero({
   const portRef = React.useRef<HTMLDivElement | null>(null);
   const countRef = React.useRef<HTMLDivElement | null>(null);
   const footRef = React.useRef<HTMLDivElement | null>(null);
+  const heroTopRef = React.useRef<HTMLDivElement | null>(null);
   const gridRef = React.useRef<HTMLDivElement | null>(null);
   const gridHeadRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -307,6 +315,7 @@ export default function HelixRibbonHero({
     const port = portRef.current;
     const countEl = countRef.current;
     const foot = footRef.current;
+    const heroTop = heroTopRef.current;
     const grid = gridRef.current;
     const gridHead = gridHeadRef.current;
     if (
@@ -520,10 +529,15 @@ export default function HelixRibbonHero({
       setHead(l2, calm ? 0 : hd.l2 * shift);
       const bioT = calm ? 1 - out : seg(p, PHASE.bio[0], PHASE.bio[1]);
       foot.style.opacity = String(1 - bioT);
-      foot.style.transform = "translateY(" + px(bioT * 40) + ")";
+      foot.style.pointerEvents = bioT < 0.5 ? "auto" : "none";
+      foot.style.transform = "translateX(-50%) translateY(" + px(bioT * 36) + ")";
+      if (heroTop) {
+        heroTop.style.opacity = String(1 - bioT);
+        heroTop.style.transform = "translateX(-50%) translateY(" + px(-bioT * 24) + ")";
+      }
       const cT = calm ? 1 - out : seg(p, PHASE.split[0], PHASE.split[0] + 0.08);
       countEl.style.opacity = String(1 - cT);
-      countEl.style.transform = "translateX(" + px(-cT * 30) + ")";
+      countEl.style.transform = "rotate(-4deg) translateX(" + px(-cT * 30) + ")";
 
       const hx = helix(p);
       if (calm || hx.t <= 0 || hx.t >= 1) {
@@ -737,6 +751,14 @@ export default function HelixRibbonHero({
       {fontHref && <link rel="stylesheet" href={fontHref} />}
       <style>{CSS}</style>
       <div ref={stageRef} className="hrh-stage" style={{ height, width: "100%" }}>
+        <div className="hrh-grain" aria-hidden="true" />
+
+        {/* Poster-style top masthead strip (fades cleanly as you scroll into the 3D reel) */}
+        <div ref={heroTopRef} className="hrh-topmeta hrh-fade" aria-hidden="true">
+          <span className="hrh-sticker">Archive Edition</span>
+          <span className="hrh-issue">Personal Hall of Fame · Vol. 01</span>
+        </div>
+
         <div ref={viewRef} className="hrh-view">
           <div className="hrh-scene">
             <h1 ref={l1Ref} className="hrh-line" style={{ margin: 0 }} aria-label={greeting + " " + name}>
@@ -931,7 +953,20 @@ export default function HelixRibbonHero({
 
         <div ref={footRef} className="hrh-foot">
           <p className="hrh-bio hrh-fade">{bio}</p>
-          <span className="hrh-hint hrh-fade">{scrollHint}</span>
+          <button
+            type="button"
+            onClick={() => {
+              const stageH = stageRef.current?.offsetHeight || window.innerHeight;
+              window.scrollBy({ top: stageH * 1.15, behavior: reduced ? "auto" : "smooth" });
+            }}
+            className="hrh-scroll-cta hrh-fade"
+            aria-label={scrollHint}
+          >
+            <span>Scroll to Enter Reel</span>
+            <span className="hrh-scroll-dot" aria-hidden="true">
+              ↓
+            </span>
+          </button>
         </div>
 
         {showNav && (

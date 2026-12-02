@@ -115,7 +115,7 @@ export default function HomePage() {
   }
 
   const totalCount = site?.entryCount ?? entries.length;
-  const countLabel = `( ${totalCount} ${totalCount === 1 ? "entry" : "entries"} )`;
+  const countLabel = `${totalCount} ${totalCount === 1 ? "Curated Title" : "Curated Titles"}`;
 
   return (
     <div className="pb-20">
