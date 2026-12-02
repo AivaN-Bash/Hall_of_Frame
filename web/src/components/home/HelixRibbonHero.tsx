@@ -187,13 +187,14 @@ const CSS = [
   ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transition:transform .65s cubic-bezier(.22,1,.36,1)}",
   ".hrh-card:hover .hrh-card-img img{transform:scale(1.04)}",
   ".hrh-cap{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding-top:10px}",
-  ".hrh-cap span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-size:clamp(0.86rem,0.72rem + 0.48vw,1.22rem);font-weight:400;letter-spacing:.045em;line-height:1.15;text-transform:uppercase;color:#f3f1ea;transition:color .28s ease}",
-  ".hrh-card:hover .hrh-cap span{color:color-mix(in srgb,var(--cap-accent,var(--hof-accent-light)) 72%,#ffffff)}",
+  ".hrh-cap span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-size:clamp(0.92rem,0.78rem + 0.55vw,1.32rem);font-weight:400;letter-spacing:.05em;line-height:1.18;text-transform:uppercase;background-image:var(--cap-grad,linear-gradient(135deg,color-mix(in srgb,var(--cap-accent,var(--hof-accent-light)) 45%,#ffffff) 0%,var(--cap-accent,var(--hof-accent-light)) 45%,color-mix(in srgb,var(--cap-accent,var(--hof-accent-light)) 55%,var(--hof-accent-deep)) 75%,color-mix(in srgb,var(--cap-accent,var(--hof-accent-light)) 45%,#ffffff) 100%));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:hrh-shimmer 7s ease-in-out infinite;transition:filter .25s ease}",
+  ".hrh-card:hover .hrh-cap span{filter:brightness(1.2)}",
+  "@keyframes hrh-shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}",
   "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
   "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
   "@media (max-width:719px){.hrh-links{display:none}.hrh-cap{padding-top:7px}}",
-  "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-card-img img{transition:none}}",
+  "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-cap span{animation:none}.hrh-card-img img{transition:none}}",
 ].join("\n");
 
 const px = (v: number) => v.toFixed(2) + "px";
@@ -455,8 +456,8 @@ export default function HelixRibbonHero({
       const gy = mobile ? 14 : Math.round(Math.min(24, Math.max(14, H * 0.024)));
       const navEl = stage.querySelector(".hrh-nav") as HTMLElement | null;
       const navH = navEl ? navEl.offsetHeight : 0;
-      const headerBand = mobile ? 40 : 54;
-      const botPad = mobile ? 18 : 24;
+      const headerBand = mobile ? 48 : 64;
+      const botPad = mobile ? 18 : 22;
       const capRow = mobile ? 28 : 36;
       const cardAspect = mobile ? 1.36 : 1.46;
 
@@ -573,7 +574,7 @@ export default function HelixRibbonHero({
           : easeOut(seg(p, 0.56, 0.72));
         gridHead.style.opacity = String(headT);
         gridHead.style.pointerEvents = headT > 0.75 ? "auto" : "none";
-        const headTop = Math.max(12, baseY - (W < 720 ? 30 : 38));
+        const headTop = Math.max(10, baseY - (W < 720 ? 38 : 48));
         gridHead.style.transform =
           "translate3d(0," + px(headTop + (1 - headT) * 10) + ",0)";
       }
@@ -783,18 +784,18 @@ export default function HelixRibbonHero({
         {/* Calm Apple-style floating header aligned with the 3x2 / 2x3 landed grid */}
         {tiles.length > 0 && (
           <div ref={gridHeadRef} className="hrh-grid-head" style={{ top: 0 }}>
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--hof-accent-light)] shadow-[0_0_8px_var(--hof-accent-light)]" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--hof-text-soft)] sm:text-[11px]">
-                Featured Archive
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <span className="h-2 w-2 rounded-full bg-[var(--hof-accent-light)] shadow-[0_0_10px_var(--hof-accent-light)]" />
+              <span className="font-display text-lg uppercase leading-none tracking-[0.06em] text-[var(--hof-text)] sm:text-2xl">
+                Top Hits RN
               </span>
-              <span className="hidden rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-[var(--hof-muted)] sm:inline-block">
+              <span className="hidden rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--hof-muted)] sm:inline-block">
                 Top {tiles.length}
               </span>
             </div>
             <Link
               to="/collections"
-              className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--hof-text-soft)] transition-all hover:border-[var(--hof-accent-light)]/50 hover:bg-white/[0.08] hover:text-white sm:px-3 sm:text-[11px]"
+              className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--hof-text-soft)] transition-all hover:border-[var(--hof-accent-light)]/50 hover:bg-white/[0.08] hover:text-white sm:px-3.5 sm:text-[11px]"
             >
               <span>All Collections</span>
               <span aria-hidden="true">→</span>
@@ -892,9 +893,17 @@ export default function HelixRibbonHero({
                   style={{
                     opacity: 0,
                     ["--cap-accent" as string]: slateAccent,
+                    ...(pr.gradient ? { ["--cap-grad" as string]: pr.gradient } : {}),
                   }}
                 >
-                  <span>{pr.title}</span>
+                  <span
+                    style={{
+                      filter:
+                        "drop-shadow(0 2px 0 rgba(0,0,0,0.88)) drop-shadow(0 6px 14px rgba(0,0,0,0.6))",
+                    }}
+                  >
+                    {pr.title}
+                  </span>
                 </div>
               </>
             );
