@@ -153,16 +153,17 @@ export function autoProgress(ms: number) {
 // #endregion
 
 const CSS = [
-  ".hrh-root{position:relative;width:100%;isolation:isolate}",
+  ".hrh-root{position:relative;width:100%;isolation:isolate;--hrh-nav-h:64px}",
+  "@media (min-width:768px){.hrh-root{--hrh-nav-h:74px}}",
   ".hrh-root img{max-width:none;display:block}",
-  ".hrh-stage{position:sticky;top:4rem;overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:clamp(16px,2.2vw,32px);font-family:'Inter Tight',ui-sans-serif,system-ui,sans-serif}",
+  ".hrh-stage{position:sticky;top:var(--hrh-nav-h);overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:clamp(16px,2.2vw,32px);font-family:'Inter Tight',ui-sans-serif,system-ui,sans-serif}",
   ".hrh-view{position:absolute;inset:0;perspective-origin:50% 50%}",
   ".hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}",
   ".hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}",
   ".hrh-slice{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;backface-visibility:hidden}",
   ".hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1;letter-spacing:-0.005em;text-transform:uppercase}",
   ".hrh-ch{display:inline-block}",
-  ".hrh-port{position:absolute;left:0;top:0;overflow:hidden;background:var(--hof-surface);border-radius:4px}",
+  ".hrh-port{position:absolute;left:0;top:0;overflow:hidden;background:var(--hof-surface);border-radius:6px}",
   ".hrh-root:not([data-ready=true]) .hrh-view,.hrh-root:not([data-ready=true]) .hrh-count,.hrh-root:not([data-ready=true]) .hrh-fade{visibility:hidden}",
   ".hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.2,.75,.2,1) both}",
   ".hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.2,.75,.2,1) .32s both}",
@@ -177,22 +178,22 @@ const CSS = [
   ".hrh-bio{margin:0;max-width:26em;font-size:clamp(14px,1.3vw,19px);font-weight:600;line-height:1.28;letter-spacing:-0.01em;color:var(--hof-text-soft)}",
   ".hrh-hint{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--hof-muted)}",
   ".hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--hof-muted)}",
+  ".hrh-grid-head{position:absolute;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;opacity:0;pointer-events:none}",
   ".hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}",
   ".hrh-card{position:absolute;left:0;top:0;opacity:0;color:inherit;text-decoration:none;display:block}",
-  ".hrh-card:focus-visible{outline:2px solid var(--hof-accent-light);outline-offset:4px;border-radius:8px}",
-  ".hrh-card-img{position:relative;overflow:hidden;background:var(--hof-card);border-radius:8px;border:1px solid var(--hof-border-subtle);transition:border-color .2s ease}",
-  ".hrh-card:hover .hrh-card-img{border-color:var(--hof-accent-light)}",
-  ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}",
-  ".hrh-card:hover .hrh-card-img img{transform:scale(1.03)}",
-  ".hrh-cap{display:flex;justify-content:center;text-align:center;padding-top:14px}",
-  ".hrh-cap span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-size:clamp(1.05rem,.9rem + .85vw,1.65rem);font-weight:400;letter-spacing:.04em;line-height:1.2;text-transform:uppercase;background-image:var(--cap-grad,linear-gradient(135deg,color-mix(in srgb,var(--cap-accent,var(--hof-accent-light)) 45%,#ffffff) 0%,var(--cap-accent,var(--hof-accent-light)) 45%,color-mix(in srgb,var(--cap-accent,var(--hof-accent-light)) 55%,var(--hof-accent-deep)) 75%,color-mix(in srgb,var(--cap-accent,var(--hof-accent-light)) 45%,#ffffff) 100%));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:hrh-shimmer 7s ease-in-out infinite;transition:filter .25s ease}",
-  ".hrh-card:hover .hrh-cap span{filter:brightness(1.18)}",
-  "@keyframes hrh-shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}",
+  ".hrh-card:focus-visible{outline:2px solid var(--hof-accent-light);outline-offset:4px;border-radius:16px}",
+  ".hrh-card-img{position:relative;overflow:hidden;background:#0d1115;border-radius:16px;border:1px solid rgba(255,255,255,0.11);transition:border-color .35s cubic-bezier(.22,1,.36,1),box-shadow .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}",
+  ".hrh-card:hover .hrh-card-img{border-color:color-mix(in srgb,var(--slate-accent,#e0a82e) 65%,rgba(255,255,255,0.22));transform:translateY(-4px);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 24px 48px -12px rgba(0,0,0,0.9),0 0 32px -10px color-mix(in srgb,var(--slate-accent,#e0a82e) 42%,transparent)!important}",
+  ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transition:transform .65s cubic-bezier(.22,1,.36,1)}",
+  ".hrh-card:hover .hrh-card-img img{transform:scale(1.04)}",
+  ".hrh-cap{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding-top:10px}",
+  ".hrh-cap span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-size:clamp(0.86rem,0.72rem + 0.48vw,1.22rem);font-weight:400;letter-spacing:.045em;line-height:1.15;text-transform:uppercase;color:#f3f1ea;transition:color .28s ease}",
+  ".hrh-card:hover .hrh-cap span{color:color-mix(in srgb,var(--cap-accent,var(--hof-accent-light)) 72%,#ffffff)}",
   "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
   "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
-  "@media (max-width:719px){.hrh-links{display:none}}",
-  "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-cap span{animation:none}.hrh-card-img img{transition:none}}",
+  "@media (max-width:719px){.hrh-links{display:none}.hrh-cap{padding-top:7px}}",
+  "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-card-img img{transition:none}}",
 ].join("\n");
 
 const px = (v: number) => v.toFixed(2) + "px";
@@ -206,7 +207,7 @@ function prefersReduced() {
 }
 
 export default function HelixRibbonHero({
-  height = "calc(100svh - 4rem)",
+  height = "calc(100svh - var(--hrh-nav-h, 64px))",
   screens = 5,
   greeting = "Hey, I'm",
   name = "Phawat",
@@ -237,6 +238,7 @@ export default function HelixRibbonHero({
   const countRef = React.useRef<HTMLDivElement | null>(null);
   const footRef = React.useRef<HTMLDivElement | null>(null);
   const gridRef = React.useRef<HTMLDivElement | null>(null);
+  const gridHeadRef = React.useRef<HTMLDivElement | null>(null);
 
   // Build 12 ribbon items (cycling real entries or generating fallback art when < 6/0)
   const ribbon = React.useMemo(() => {
@@ -305,6 +307,7 @@ export default function HelixRibbonHero({
     const countEl = countRef.current;
     const foot = footRef.current;
     const grid = gridRef.current;
+    const gridHead = gridHeadRef.current;
     if (
       !ready ||
       !root ||
@@ -342,8 +345,11 @@ export default function HelixRibbonHero({
       slot: [] as { x: number; y: number }[],
       tw: 0,
       th: 0,
+      gridW: 0,
+      gridX: 0,
       gridH: 0,
       top: 0,
+      bot: 0,
       g: 0,
     };
 
@@ -442,21 +448,36 @@ export default function HelixRibbonHero({
         countEl.style.top = px(H / 2 + baseline2 - ch);
       }
 
-      // grid (extra height allowance so header strip never squishes the 3:2 poster)
+      // grid: mathematically constrained on BOTH X and Y so all rows + captions fit 100% inside the viewport
       const cols = mobile ? 2 : 3;
-      const gx = mobile ? 10 : Math.round(g * 0.9);
-      const gy = mobile ? 20 : Math.round(g * 1.15);
+      const rows = Math.max(1, Math.ceil(tiles.length / cols));
+      const gx = mobile ? 12 : Math.round(Math.min(26, Math.max(18, W * 0.018)));
+      const gy = mobile ? 14 : Math.round(Math.min(24, Math.max(14, H * 0.024)));
       const navEl = stage.querySelector(".hrh-nav") as HTMLElement | null;
       const navH = navEl ? navEl.offsetHeight : 0;
+      const headerBand = mobile ? 40 : 54;
+      const botPad = mobile ? 18 : 24;
+      const capRow = mobile ? 28 : 36;
+      const cardAspect = mobile ? 1.36 : 1.46;
+
+      // Align desktop max grid width with Navbar's max-w-6xl (1152px) for true visual harmony
+      const maxGridW = mobile ? W - 2 * g : Math.min(W - 2 * g, 1152);
+      const twFromW = (maxGridW - (cols - 1) * gx) / cols;
+      const availH = Math.max(240, H - navH - headerBand - botPad);
+      const maxThFromH = (availH - rows * capRow - (rows - 1) * gy) / rows;
+      const twFromH = maxThFromH * cardAspect;
+      const minTw = mobile ? Math.min(twFromW, 130) : Math.min(twFromW, 180);
+
       L.cols = cols;
-      L.tw = (W - 2 * g - (cols - 1) * gx) / cols;
-      L.th = L.tw / (mobile ? 1.2 : 1.34);
-      const capRow = 44;
-      const rows = Math.max(1, Math.ceil(tiles.length / cols));
+      L.tw = Math.max(minTw, Math.min(twFromW, twFromH));
+      L.th = L.tw / cardAspect;
+      L.gridW = cols * L.tw + (cols - 1) * gx;
+      L.gridX = (W - L.gridW) / 2;
       L.gridH = rows * (L.th + capRow) + (rows - 1) * gy;
-      L.top = navH + (mobile ? 12 : g * 0.6);
+      L.top = navH + headerBand;
+      L.bot = botPad;
       L.slot = tiles.map((_, i) => ({
-        x: g + (i % cols) * (L.tw + gx),
+        x: L.gridX + (i % cols) * (L.tw + gx),
         y: Math.floor(i / cols) * (L.th + capRow + gy),
       }));
       cards.forEach((c) => {
@@ -465,6 +486,10 @@ export default function HelixRibbonHero({
         img.style.height = px(L.th);
         c.style.width = px(L.tw);
       });
+      if (gridHead) {
+        gridHead.style.width = px(L.gridW);
+        gridHead.style.left = px(L.gridX);
+      }
       draw(true);
     };
 
@@ -538,10 +563,20 @@ export default function HelixRibbonHero({
       }
 
       const scrollY = gridScroll(p);
-      const avail = H - L.top - L.g;
-      const landY = H * 0.4;
-      const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.g - L.gridH;
+      const avail = H - L.top - L.bot;
+      const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.bot - L.gridH;
+      const landY = L.gridH <= avail ? endY + 24 : L.top;
       const baseY = landY + (endY - landY) * scrollY;
+      if (gridHead) {
+        const headT = calm
+          ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1])
+          : easeOut(seg(p, 0.56, 0.72));
+        gridHead.style.opacity = String(headT);
+        gridHead.style.pointerEvents = headT > 0.75 ? "auto" : "none";
+        const headTop = Math.max(12, baseY - (W < 720 ? 30 : 38));
+        gridHead.style.transform =
+          "translate3d(0," + px(headTop + (1 - headT) * 10) + ",0)";
+      }
       for (let i = 0; i < cards.length; i++) {
         const el = cards[i];
         const slot = L.slot[i];
@@ -745,6 +780,28 @@ export default function HelixRibbonHero({
           </span>
         </div>
 
+        {/* Calm Apple-style floating header aligned with the 3x2 / 2x3 landed grid */}
+        {tiles.length > 0 && (
+          <div ref={gridHeadRef} className="hrh-grid-head" style={{ top: 0 }}>
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--hof-accent-light)] shadow-[0_0_8px_var(--hof-accent-light)]" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--hof-text-soft)] sm:text-[11px]">
+                Featured Archive
+              </span>
+              <span className="hidden rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-[var(--hof-muted)] sm:inline-block">
+                Top {tiles.length}
+              </span>
+            </div>
+            <Link
+              to="/collections"
+              className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--hof-text-soft)] transition-all hover:border-[var(--hof-accent-light)]/50 hover:bg-white/[0.08] hover:text-white sm:px-3 sm:text-[11px]"
+            >
+              <span>All Collections</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        )}
+
         <div ref={gridRef} className="hrh-grid">
           {tiles.map((pr, i) => {
             const slateAccent = pr.accent || "#e0a82e";
@@ -753,111 +810,80 @@ export default function HelixRibbonHero({
             const cardContent = (
               <>
                 <div
-                  className={`hrh-card-img group/slate flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#101518] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`hrh-card-img group/slate flex flex-col overflow-hidden ${
                     isTopOne ? "hof-rank1-wave" : ""
                   }`}
                   style={{
                     ["--slate-accent" as string]: slateAccent,
                     boxShadow: isTopOne
-                      ? "inset 0 1px 0 rgba(255,255,255,0.2), 0 16px 38px -10px rgba(0,0,0,0.85), 0 0 28px -6px rgba(224,168,46,0.28)"
-                      : "inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 34px -10px rgba(0,0,0,0.8)",
+                      ? "inset 0 1px 0 rgba(255,255,255,0.22), 0 18px 40px -12px rgba(0,0,0,0.88), 0 0 30px -8px rgba(224,168,46,0.34)"
+                      : "inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 36px -12px rgba(0,0,0,0.84)",
                   }}
                 >
-                  {/* Top Header Bar — strictly single-line (compact on mobile, full detail on desktop) */}
-                  <div className="flex shrink-0 items-center justify-between gap-1.5 border-b border-white/10 bg-[#12181c] px-2 py-1.5 sm:gap-2 sm:px-3.5 sm:py-2">
-                    <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                  {/* Refined Apple Dark-Glass Telemetry Header — strictly single-line */}
+                  <div className="flex shrink-0 items-center justify-between gap-1.5 border-b border-white/[0.08] bg-[#0c1014]/96 px-2.5 py-1.5 sm:px-3 sm:py-2">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <span
-                        className="inline-flex items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-extrabold italic uppercase leading-none tracking-[0.05em] text-[#090c0e] sm:px-2.5 sm:py-1 sm:text-[12px]"
-                        style={{ backgroundColor: slateAccent }}
+                        className="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-[0.06em] tabular-nums sm:text-[11px]"
+                        style={{
+                          borderColor: `color-mix(in srgb, ${slateAccent} 50%, transparent)`,
+                          backgroundColor: `color-mix(in srgb, ${slateAccent} 16%, rgba(255,255,255,0.03))`,
+                          color: slateAccent,
+                        }}
                       >
-                        <span className="sm:hidden">#{reelNum}</span>
-                        <span className="hidden sm:inline">REEL {reelNum}</span>
+                        #{reelNum}
                       </span>
                       {pr.tier && (
-                        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-white/18 bg-white/8 px-1.5 py-0.5 text-[10px] font-extrabold italic uppercase leading-none tracking-[0.04em] text-[var(--hof-text)] sm:px-2.5 sm:text-[11px]">
-                          <span>{pr.tier}</span>
-                          <span className="hidden sm:inline">&nbsp;TIER</span>
+                        <span className="inline-flex items-center whitespace-nowrap text-[10px] font-semibold uppercase leading-none tracking-[0.08em] text-[var(--hof-muted)] sm:text-[10.5px]">
+                          {pr.tier}
+                          <span className="hidden sm:inline">&nbsp;Tier</span>
                         </span>
                       )}
                     </div>
-                    <div className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[11px] font-bold italic text-[var(--hof-text)] sm:text-[12.5px]">
+                    <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold tabular-nums text-[var(--hof-text)] sm:text-[11.5px]">
                       {pr.rating != null && (
-                        <span className="inline-flex items-center gap-0.5 font-extrabold" style={{ color: slateAccent }}>
-                          <span>★</span>
-                          <span className="text-[var(--hof-text)]">{pr.rating.toFixed(1)}</span>
+                        <span className="inline-flex items-center gap-0.5 font-bold">
+                          <span style={{ color: slateAccent }}>★</span>
+                          <span>{pr.rating.toFixed(1)}</span>
                         </span>
                       )}
                       {pr.meta && (
-                        <span className="hidden truncate text-[var(--hof-text-soft)] sm:inline">
-                          {pr.rating != null ? " · " : ""}
+                        <span className="hidden truncate font-medium text-[var(--hof-muted)] sm:inline">
+                          {pr.rating != null ? "· " : ""}
                           {pr.meta}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  {/* Clean unobstructed 35mm film-frame poster (title lives cleanly in .hrh-cap below) */}
-                  <div className="flex min-h-0 flex-1 overflow-hidden bg-[#080b0d]">
-                    {/* Left 35mm film rail */}
+                  {/* Pure unobstructed edge-to-edge cinema poster */}
+                  <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
+                    <img
+                      src={pr.src}
+                      alt={pr.title}
+                      width={720}
+                      height={480}
+                      className="h-full w-full object-cover"
+                      style={{ maxWidth: "none" }}
+                      loading="lazy"
+                      draggable={false}
+                    />
+
+                    {/* Subtle specular hover vignette + Apple glass open pill */}
                     <div
-                      className="flex w-1.5 shrink-0 flex-col items-center justify-around bg-[#080b0d] py-1 sm:w-2.5 sm:py-1.5"
-                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-end p-2.5 opacity-0 transition-opacity duration-300 group-hover/slate:opacity-100"
+                      style={{
+                        background:
+                          "linear-gradient(to top, rgba(6,9,11,0.72) 0%, transparent 100%)",
+                      }}
                     >
-                      {[0, 1, 2, 3, 4].map((dot) => (
-                        <span
-                          key={dot}
-                          className="h-1.5 w-1 rounded-[1px] bg-white/14 transition-colors duration-500 group-hover/slate:bg-[color-mix(in_srgb,var(--slate-accent)_65%,rgba(255,255,255,0.25))] sm:h-2"
-                        />
-                      ))}
-                    </div>
-
-                    {/* Poster image + hover-only corner play emblem (zero duplicate title clutter) */}
-                    <div className="relative min-w-0 flex-1 overflow-hidden bg-black">
-                      <img
-                        src={pr.src}
-                        alt={pr.title}
-                        width={720}
-                        height={480}
-                        className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slate:scale-[1.045]"
-                        style={{ maxWidth: "none" }}
-                        loading="lazy"
-                        draggable={false}
-                      />
-
-                      <div
-                        className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-end p-2 opacity-0 transition-opacity duration-300 group-hover/slate:opacity-100 sm:p-3"
-                        style={{
-                          background:
-                            "linear-gradient(to top, rgba(7,10,12,0.72) 0%, transparent 100%)",
-                        }}
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white shadow-lg backdrop-blur-md"
+                        aria-hidden="true"
                       >
-                        <span
-                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#090c0e] shadow-lg transition-transform duration-300 group-hover/slate:scale-105 sm:h-8 sm:w-8"
-                          style={{ backgroundColor: slateAccent }}
-                          aria-hidden="true"
-                        >
-                          <svg
-                            viewBox="0 0 16 16"
-                            fill="currentColor"
-                            className="ml-0.5 h-3 w-3 sm:h-3.5 sm:w-3.5"
-                          >
-                            <path d="M4.5 3.2L12.8 8L4.5 12.8V3.2Z" />
-                          </svg>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Right 35mm film rail */}
-                    <div
-                      className="flex w-1.5 shrink-0 flex-col items-center justify-around bg-[#080b0d] py-1 sm:w-2.5 sm:py-1.5"
-                      aria-hidden="true"
-                    >
-                      {[0, 1, 2, 3, 4].map((dot) => (
-                        <span
-                          key={dot}
-                          className="h-1.5 w-1 rounded-[1px] bg-white/14 transition-colors duration-500 group-hover/slate:bg-[color-mix(in_srgb,var(--slate-accent)_65%,rgba(255,255,255,0.25))] sm:h-2"
-                        />
-                      ))}
+                        <span>Open</span>
+                        <span style={{ color: slateAccent }}>↗</span>
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -866,17 +892,9 @@ export default function HelixRibbonHero({
                   style={{
                     opacity: 0,
                     ["--cap-accent" as string]: slateAccent,
-                    ...(pr.gradient ? { ["--cap-grad" as string]: pr.gradient } : {}),
                   }}
                 >
-                  <span
-                    style={{
-                      filter:
-                        "drop-shadow(0 2px 0 rgba(0,0,0,0.9)) drop-shadow(0 6px 14px rgba(0,0,0,0.65))",
-                    }}
-                  >
-                    {pr.title}
-                  </span>
+                  <span>{pr.title}</span>
                 </div>
               </>
             );

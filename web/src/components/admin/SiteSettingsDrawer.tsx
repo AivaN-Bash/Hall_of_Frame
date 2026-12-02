@@ -2,7 +2,7 @@ import * as React from "react";
 import { api, ApiError } from "@/lib/api";
 import { useSite } from "@/lib/site";
 import { Drawer } from "./Drawer";
-import { ImageUploadField } from "./ImageUploadField";
+import { ImageUploadField, type ImageUploadFieldHandle } from "./ImageUploadField";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
@@ -23,6 +23,7 @@ export function SiteSettingsDrawer({
 }: SiteSettingsDrawerProps) {
   const { site, refreshSite } = useSite();
   const { toast } = useToast();
+  const portraitRef = React.useRef<ImageUploadFieldHandle>(null);
 
   const [siteName, setSiteName] = React.useState("");
   const [greeting, setGreeting] = React.useState("");
@@ -54,12 +55,20 @@ export function SiteSettingsDrawer({
     setSaving(true);
     setError(null);
     try {
+      let finalPortrait = portraitUrl.trim();
+      if (portraitRef.current?.isAdjusting) {
+        const committed = await portraitRef.current.commitPendingCrop();
+        if (committed) {
+          finalPortrait = committed;
+          setPortraitUrl(committed);
+        }
+      }
       await api.updateSite({
         siteName: siteName.trim(),
         greeting: greeting.trim(),
         heroName: heroName.trim(),
         heroBio: heroBio.trim(),
-        portraitUrl: portraitUrl.trim(),
+        portraitUrl: finalPortrait,
         aboutBio: aboutBio.trim(),
         aboutPurpose: aboutPurpose.trim(),
         currentlyWatchingPlaying: currentlyWatchingPlaying.trim(),
@@ -125,6 +134,7 @@ export function SiteSettingsDrawer({
             />
           </div>
           <ImageUploadField
+            ref={portraitRef}
             label="Portrait (upload or URL)"
             value={portraitUrl}
             onChange={setPortraitUrl}

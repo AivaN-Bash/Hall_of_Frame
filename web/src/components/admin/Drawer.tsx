@@ -8,13 +8,29 @@ interface DrawerProps {
   onClose: () => void;
   title: string;
   description?: string;
+  size?: "md" | "lg" | "xl";
+  footer?: React.ReactNode;
   children: React.ReactNode;
 }
 
+const SIZE_CLASSES: Record<NonNullable<DrawerProps["size"]>, string> = {
+  md: "max-w-lg",
+  lg: "max-w-2xl",
+  xl: "max-w-5xl",
+};
+
 /**
- * Centered Apple-style modal sheet used for creating/editing entries, collections, and site settings.
+ * Centered Apple-style studio sheet used for creating/editing entries, collections, and site settings.
  */
-export function Drawer({ open, onClose, title, description, children }: DrawerProps) {
+export function Drawer({
+  open,
+  onClose,
+  title,
+  description,
+  size = "lg",
+  footer,
+  children,
+}: DrawerProps) {
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -37,26 +53,28 @@ export function Drawer({ open, onClose, title, description, children }: DrawerPr
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: APPLE_EASE }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
           role="dialog"
           aria-modal="true"
           aria-label={title}
         >
           <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-md"
+            className="fixed inset-0 bg-black/78 backdrop-blur-xl"
             onClick={onClose}
             aria-hidden="true"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.965, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            exit={{ opacity: 0, scale: 0.975, y: 8 }}
             transition={APPLE_SPRING_GENTLE}
-            className="relative z-10 flex max-h-[90svh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/12 bg-[var(--hof-surface)] shadow-2xl shadow-black/80"
+            className={`relative z-10 flex max-h-[92svh] w-full ${SIZE_CLASSES[size]} flex-col overflow-hidden rounded-[22px] border border-white/12 bg-[#101417]/96 shadow-[0_32px_80px_-16px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl`}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--hof-border-subtle)] px-5 py-4 sm:px-6">
-              <div>
-                <h2 className="text-lg font-extrabold italic text-[var(--hof-text)]">{title}</h2>
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-white/8 bg-[#12171b]/90 px-5 py-4 sm:px-7">
+              <div className="min-w-0">
+                <h2 className="truncate text-base font-bold tracking-[-0.015em] text-[var(--hof-text)] sm:text-lg">
+                  {title}
+                </h2>
                 {description && (
                   <p className="mt-0.5 text-xs text-[var(--hof-muted)]">{description}</p>
                 )}
@@ -64,13 +82,18 @@ export function Drawer({ open, onClose, title, description, children }: DrawerPr
               <button
                 type="button"
                 onClick={onClose}
-                className="cursor-pointer rounded-lg p-1.5 text-[var(--hof-muted)] transition-colors hover:bg-[var(--hof-card)] hover:text-[var(--hof-text)]"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 text-[var(--hof-muted)] transition-all hover:border-white/20 hover:bg-white/10 hover:text-[var(--hof-text)]"
                 aria-label="Close modal"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">{children}</div>
+            {footer && (
+              <div className="shrink-0 border-t border-white/8 bg-[#12171b]/92 px-5 py-3.5 backdrop-blur-xl sm:px-7">
+                {footer}
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}
