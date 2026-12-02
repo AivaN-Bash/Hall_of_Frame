@@ -151,6 +151,11 @@
     word-spacing: 0.1em;
   }
 
+  .font-script {
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+  }
+
   h3, .h3 {
     font-size: var(--hof-step-1);
     font-weight: 700;
