@@ -125,16 +125,13 @@
   }
 
   /* ─── Typographic hierarchy ─────────────────────────────────── */
-  /* Primary display (Impact / Anton): positive tracking so condensed glyphs breathe */
-  h1, .h1, .font-display {
-    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
-    letter-spacing: 0.035em;
-    word-spacing: 0.06em;
-  }
-
+  /* Primary display (Impact / Anton): always 400 (never faux-bolded) + generous tracking so condensed glyphs breathe */
   h1, .h1 {
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
     font-size: var(--hof-step-4);
     font-weight: 400;
+    letter-spacing: 0.065em;
+    word-spacing: 0.1em;
     line-height: var(--hof-leading-tight);
     text-transform: uppercase;
   }
@@ -145,6 +142,13 @@
     font-weight: 800;
     line-height: var(--hof-leading-heading);
     letter-spacing: -0.01em;
+  }
+
+  .font-display {
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.065em;
+    word-spacing: 0.1em;
   }
 
   h3, .h3 {

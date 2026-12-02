@@ -199,7 +199,7 @@ export default function EntryPage() {
           )}
         </div>
 
-        <h1 className="font-display uppercase tracking-[0.035em] text-[var(--hof-text)]" style={{ fontSize: 'var(--hof-step-4)', lineHeight: 'var(--hof-leading-tight)' }}>
+        <h1 className="font-display uppercase tracking-[0.065em] text-[var(--hof-text)]" style={{ fontSize: 'var(--hof-step-4)', lineHeight: 'var(--hof-leading-tight)' }}>
           {entry.title}
         </h1>
         {entry.tagline && (

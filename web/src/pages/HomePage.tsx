@@ -146,7 +146,7 @@ export default function HomePage() {
                 <span>Curated Reel · {entries.length} Titles</span>
               </div>
               <h2
-                className="font-display uppercase tracking-[0.035em] text-[var(--hof-text)]"
+                className="font-display uppercase tracking-[0.065em] text-[var(--hof-text)]"
                 style={{ fontSize: "var(--hof-step-3)", lineHeight: "var(--hof-leading-tight)" }}
               >
                 {showcaseSort === "rating"
@@ -233,7 +233,7 @@ export default function HomePage() {
         <div className="mb-12 flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--hof-border-subtle)] pb-4">
           <div>
             <h2
-              className="font-display uppercase tracking-[0.035em] text-[var(--hof-text)]"
+              className="font-display uppercase tracking-[0.065em] text-[var(--hof-text)]"
               style={{ fontSize: "var(--hof-step-3)", lineHeight: "var(--hof-leading-tight)" }}
             >
               Collections
@@ -272,9 +272,12 @@ export default function HomePage() {
             )}
             <Link
               to="/collections"
-              className="text-xs font-semibold uppercase tracking-wider text-[var(--hof-accent-light)] transition-colors hover:text-[var(--hof-text)]"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-[var(--hof-accent-light)]/35 bg-[var(--hof-accent-light)]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--hof-accent-light)] transition-all hover:border-[var(--hof-accent-light)] hover:bg-[var(--hof-accent-light)]/18 hover:text-white"
             >
-              See all collections &rarr;
+              <span>See all collections</span>
+              <span className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">
+                &rarr;
+              </span>
             </Link>
           </div>
         </div>
@@ -320,9 +323,15 @@ export default function HomePage() {
                   />
                   <Link
                     to={`/collections/${cat.slug}`}
-                    className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold tracking-[0.03em] text-[var(--hof-text-soft)] transition-colors hover:text-[var(--hof-accent-light)] sm:text-sm sm:px-2 sm:py-1.5"
+                    className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--hof-text)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_6px_18px_-8px_rgba(0,0,0,0.7)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--hof-accent-light)]/75 hover:bg-[var(--hof-accent-light)]/14 hover:text-white active:scale-[0.98]"
                   >
-                    Browse {cat.name} &rarr;
+                    <span>Browse {cat.name}</span>
+                    <span
+                      className="text-[var(--hof-accent-light)] transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    >
+                      &rarr;
+                    </span>
                   </Link>
                 </div>
               );

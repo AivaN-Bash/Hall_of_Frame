@@ -59,7 +59,7 @@ export default function CollectionsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <div className="mb-12 flex flex-col items-center gap-4 text-center">
-        <h1 className="font-display uppercase tracking-[0.035em] text-[var(--hof-text)]" style={{ fontSize: 'var(--hof-step-4)', lineHeight: 'var(--hof-leading-tight)' }}>
+        <h1 className="font-display uppercase tracking-[0.065em] text-[var(--hof-text)]" style={{ fontSize: 'var(--hof-step-4)', lineHeight: 'var(--hof-leading-tight)' }}>
           Collections
         </h1>
         <p className="text-[var(--hof-muted)]" style={{ fontSize: 'var(--hof-step--1)', lineHeight: 'var(--hof-leading-body)' }}>
@@ -130,10 +130,15 @@ export default function CollectionsPage() {
                 />
                 <Link
                   to={`/collections/${cat.slug}`}
-                  className="inline-flex items-center gap-1.5 font-semibold tracking-[0.03em] text-[var(--hof-text-soft)] transition-colors hover:text-[var(--hof-accent-light)]"
-                  style={{ fontSize: "var(--hof-step--1)", lineHeight: "var(--hof-leading-snug)" }}
+                  className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--hof-text)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_6px_18px_-8px_rgba(0,0,0,0.7)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--hof-accent-light)]/75 hover:bg-[var(--hof-accent-light)]/14 hover:text-white active:scale-[0.98]"
                 >
-                  View all in {cat.name} ({cat.entryCount}) &rarr;
+                  <span>Browse {cat.name} ({cat.entryCount})</span>
+                  <span
+                    className="text-[var(--hof-accent-light)] transition-transform duration-200 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  >
+                    &rarr;
+                  </span>
                 </Link>
               </div>
             );
