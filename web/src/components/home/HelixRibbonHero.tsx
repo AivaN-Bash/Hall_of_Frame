@@ -158,9 +158,6 @@ const CSS = [
   ".hrh-root img{max-width:none;display:block}",
   ".hrh-stage{position:sticky;top:var(--hrh-nav-h);overflow:hidden;color:var(--hrh-fg);background:radial-gradient(ellipse 74% 58% at 50% 42%,rgba(224,168,46,0.13) 0%,rgba(56,189,248,0.045) 40%,transparent 72%),var(--hrh-bg);--hrh-g:clamp(16px,2.2vw,32px);font-family:'Inter Tight',ui-sans-serif,system-ui,sans-serif}",
   ".hrh-grain{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.055;background-image:radial-gradient(rgba(255,255,255,0.85) 0.7px,transparent 0.7px);background-size:4px 4px;mix-blend-mode:overlay}",
-  ".hrh-topmeta{position:absolute;left:0;right:0;top:clamp(14px,2.2vw,26px);margin:0 auto;z-index:4;width:min(calc(100% - 2 * var(--hrh-g)),1152px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.09);pointer-events:none}",
-  ".hrh-sticker{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(224,168,46,0.14);color:var(--hof-accent-light);border:1px solid rgba(224,168,46,0.42);font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}",
-  ".hrh-issue{font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,237,228,0.52);white-space:nowrap}",
   ".hrh-view{position:absolute;inset:0;perspective-origin:50% 50%;z-index:2}",
   ".hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}",
   ".hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}",
@@ -202,7 +199,7 @@ const CSS = [
   "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
   "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
-  "@media (max-width:719px){.hrh-links,.hrh-issue{display:none}.hrh-cap{padding-top:7px}.hrh-foot{flex-direction:column;align-items:flex-start;gap:14px}}",
+  "@media (max-width:719px){.hrh-links{display:none}.hrh-cap{padding-top:7px}.hrh-foot{flex-direction:column;align-items:flex-start;gap:14px}}",
   "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-cap span,.hrh-scroll-wheel{animation:none}.hrh-card-img img{transition:none}}",
 ].join("\n");
 
@@ -247,7 +244,6 @@ export default function HelixRibbonHero({
   const portRef = React.useRef<HTMLDivElement | null>(null);
   const countRef = React.useRef<HTMLDivElement | null>(null);
   const footRef = React.useRef<HTMLDivElement | null>(null);
-  const heroTopRef = React.useRef<HTMLDivElement | null>(null);
   const gridRef = React.useRef<HTMLDivElement | null>(null);
   const gridHeadRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -317,7 +313,6 @@ export default function HelixRibbonHero({
     const port = portRef.current;
     const countEl = countRef.current;
     const foot = footRef.current;
-    const heroTop = heroTopRef.current;
     const grid = gridRef.current;
     const gridHead = gridHeadRef.current;
     if (
@@ -533,10 +528,6 @@ export default function HelixRibbonHero({
       foot.style.opacity = String(1 - bioT);
       foot.style.pointerEvents = bioT < 0.5 ? "auto" : "none";
       foot.style.transform = "translateY(" + px(bioT * 36) + ")";
-      if (heroTop) {
-        heroTop.style.opacity = String(1 - bioT);
-        heroTop.style.transform = "translateY(" + px(-bioT * 24) + ")";
-      }
       const cT = calm ? 1 - out : seg(p, PHASE.split[0], PHASE.split[0] + 0.08);
       countEl.style.opacity = String(1 - cT);
       countEl.style.transform = "rotate(-4deg) translateX(" + px(-cT * 30) + ")";
@@ -754,13 +745,6 @@ export default function HelixRibbonHero({
       <style>{CSS}</style>
       <div ref={stageRef} className="hrh-stage" style={{ height, width: "100%" }}>
         <div className="hrh-grain" aria-hidden="true" />
-
-        {/* Poster-style top masthead strip (fades cleanly as you scroll into the 3D reel) */}
-        <div ref={heroTopRef} className="hrh-topmeta hrh-fade" aria-hidden="true">
-          <span className="hrh-sticker">Archive Edition</span>
-          <span className="hrh-issue">Personal Hall of Fame · Vol. 01</span>
-        </div>
-
         <div ref={viewRef} className="hrh-view">
           <div className="hrh-scene">
             <h1 ref={l1Ref} className="hrh-line" style={{ margin: 0 }} aria-label={greeting + " " + name}>
