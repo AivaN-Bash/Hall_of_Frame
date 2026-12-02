@@ -32,16 +32,24 @@ export function tierFromRating(rating: number | null | undefined, fallback: Tier
   return "C";
 }
 
-/** Custom kinetic-gradient palettes keyed by entry slug substring. */
+/** Authentic series-matched kinetic gradient palettes keyed by entry slug substring. */
 const HERO_GRADIENTS: ReadonlyArray<readonly [match: string, gradient: string]> = [
-  ["dark", "linear-gradient(135deg, #f5c518 0%, #d94e34 45%, #5a8f94 78%, #f5c518 100%)"],
-  ["frieren", "linear-gradient(135deg, #f0f2f5 0%, #7ec8f8 45%, #e9c46a 78%, #f0f2f5 100%)"],
-  ["queen", "linear-gradient(135deg, #f5ebd6 0%, #e07a38 45%, #2a9d8f 78%, #f5ebd6 100%)"],
-  ["metaphor", "linear-gradient(135deg, #f3c64f 0%, #e63946 45%, #4ea8de 78%, #f3c64f 100%)"],
-  ["vinland", "linear-gradient(135deg, #eab64d 0%, #8ecae6 45%, #52b788 78%, #eab64d 100%)"],
-  ["catch-me", "linear-gradient(135deg, #f26a36 0%, #f5f3f1 45%, #5fa8d3 78%, #f26a36 100%)"],
-  ["abyss", "linear-gradient(135deg, #f4d35e 0%, #38d9a9 45%, #c77dff 78%, #f4d35e 100%)"],
-  ["persona", "linear-gradient(135deg, #ffe119 0%, #ff9f1c 45%, #d8e2dc 78%, #ffe119 100%)"],
+  // DARK: Jonas's yellow raincoat + Winden misty forest teal + rainlight silver
+  ["dark", "linear-gradient(90deg, #ffd60a 0%, #56cfe1 34%, #e2ece9 66%, #ffd60a 100%)"],
+  // Frieren: silver hair + Himmel sky blue + meadow mint + Fern lavender
+  ["frieren", "linear-gradient(90deg, #f0f7ff 0%, #7ec8f8 34%, #80ed99 66%, #cdb4db 86%, #f0f7ff 100%)"],
+  // The Queen's Gambit: Beth's auburn copper + ivory chess piece + mid-century emerald
+  ["queen", "linear-gradient(90deg, #f6eee0 0%, #e07a38 38%, #34d399 74%, #f6eee0 100%)"],
+  // Metaphor: ReFantazio: royal crown gold + crimson + astral seeker blue + ivory
+  ["metaphor", "linear-gradient(90deg, #f5c542 0%, #ef476f 36%, #4ea8de 72%, #f5c542 100%)"],
+  // Vinland Saga: Nordic frost silver + crimson + golden wheat amber
+  ["vinland", "linear-gradient(90deg, #e8eef2 0%, #e63946 38%, #eab64d 74%, #e8eef2 100%)"],
+  // Catch Me If You Can: Pan Am sky blue + crisp aviation white + cyan
+  ["catch-me", "linear-gradient(90deg, #38bdf8 0%, #ffffff 42%, #7dd3fc 76%, #38bdf8 100%)"],
+  // Made in Abyss: bioluminescent emerald cyan + star compass gold + twilight violet
+  ["abyss", "linear-gradient(90deg, #38d9a9 0%, #ffd166 40%, #a78bfa 76%, #38d9a9 100%)"],
+  // Persona 4 Golden: Midnight Channel TV yellow + warm amber + Velvet Room blue
+  ["persona", "linear-gradient(90deg, #ffe135 0%, #ffb703 42%, #60a5fa 76%, #ffe135 100%)"],
 ];
 
 export function resolveHeroGradient(slug: string): string | undefined {
