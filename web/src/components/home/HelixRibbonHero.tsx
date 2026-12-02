@@ -241,19 +241,19 @@ export default function HelixRibbonHero({
   const gridRef = React.useRef<HTMLDivElement | null>(null);
   const gridHeadRef = React.useRef<HTMLDivElement | null>(null);
 
-  // Build 12 ribbon items (cycling real entries or generating fallback art when < 6/0)
+  // Build 12 ribbon frames strictly from the Top 6 (with #1 highest-rated at the very top of the helix)
   const ribbon = React.useMemo(() => {
-    const source: HelixProject[] =
+    const topSix: HelixProject[] =
       projects.length > 0
-        ? projects
-        : Array.from({ length: 12 }, (_, i) => ({
+        ? projects.slice(0, 6)
+        : Array.from({ length: 6 }, (_, i) => ({
             src: makeFallbackArt(i + 1, `HALL OF FAME · ${String(i + 1).padStart(2, "0")}`),
             title: `Entry ${i + 1}`,
           }));
 
     const filled: HelixProject[] = [];
     for (let i = 0; i < 12; i++) {
-      const item = source[i % source.length];
+      const item = topSix[i % topSix.length];
       filled.push({
         ...item,
         src: item.src || makeFallbackArt(i + 1, item.title),

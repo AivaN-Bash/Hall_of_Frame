@@ -62,7 +62,7 @@ export default function HomePage() {
 
     const featured = entries.filter((e) => e.featured).sort(byRating);
     const standard = entries.filter((e) => !e.featured).sort(byRating);
-    const ordered = [...featured, ...standard].slice(0, 12);
+    const ordered = [...featured, ...standard].slice(0, 6);
 
     return ordered.map((e, idx) => ({
       src: resolveAssetUrl(e.posterUrl),
