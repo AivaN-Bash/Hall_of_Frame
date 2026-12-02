@@ -789,21 +789,26 @@ export default function HelixRibbonHero({
           </span>
         </div>
 
-        {/* Calm Apple-style floating header aligned with the 3x2 / 2x3 landed grid */}
+        {/* Magazine-poster style header lockup aligned with the 3x2 / 2x3 landed grid */}
         {tiles.length > 0 && (
           <div ref={gridHeadRef} className="hrh-grid-head" style={{ top: 0 }}>
-            <div className="flex items-center gap-2 sm:gap-3">
-              <span className="h-2 w-2 rounded-full bg-[var(--hof-accent-light)] shadow-[0_0_10px_var(--hof-accent-light)]" />
-              <span className="font-display text-lg uppercase leading-none tracking-[0.06em] text-[var(--hof-text)] sm:text-2xl">
+            <div className="flex items-baseline gap-2.5 sm:gap-3">
+              <span
+                className="font-display text-2xl uppercase leading-none tracking-[0.065em] text-[#f7f5ee] sm:text-3xl"
+                style={{
+                  textShadow:
+                    "0 3px 0 rgba(0,0,0,0.9), 0 10px 24px rgba(0,0,0,0.65)",
+                }}
+              >
                 Top Picks
               </span>
-              <span className="hidden rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--hof-muted)] sm:inline-block">
+              <span className="font-script -rotate-6 text-lg leading-none text-[var(--hof-accent-light)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-2xl">
                 Top {tiles.length}
               </span>
             </div>
             <Link
               to="/collections"
-              className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--hof-text-soft)] transition-all hover:border-[var(--hof-accent-light)]/50 hover:bg-white/[0.08] hover:text-white sm:px-3.5 sm:text-[11px]"
+              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--hof-text-soft)] transition-all hover:border-[var(--hof-accent-light)]/60 hover:bg-white/[0.1] hover:text-white sm:px-3.5 sm:text-[11px]"
             >
               <span className="sm:hidden">Collections</span>
               <span className="hidden sm:inline">All Collections</span>

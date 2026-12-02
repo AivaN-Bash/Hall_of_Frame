@@ -141,20 +141,26 @@ export default function HomePage() {
           <div className="hof-divider mb-12" aria-hidden="true" />
           <div className="mb-9 flex flex-wrap items-end justify-between gap-5">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 text-[11px] font-extrabold italic uppercase tracking-[0.16em] text-[var(--hof-accent-light)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--hof-accent-light)] shadow-[0_0_8px_var(--hof-accent-light)]" />
-                <span>Curated Reel · {entries.length} Titles</span>
+              <div className="flex flex-wrap items-baseline gap-3">
+                <h2
+                  className="font-display uppercase tracking-[0.065em] text-[#f7f5ee]"
+                  style={{
+                    fontSize: "clamp(2rem, 4.4vw, 3.35rem)",
+                    lineHeight: 1,
+                    textShadow:
+                      "0 4px 0 rgba(0,0,0,0.9), 0 12px 28px rgba(0,0,0,0.65)",
+                  }}
+                >
+                  {showcaseSort === "rating"
+                    ? "Highest Rated"
+                    : showcaseSort === "newest"
+                      ? "Recently Added"
+                      : "By Release Year"}
+                </h2>
+                <span className="font-script -rotate-4 text-xl leading-none text-[var(--hof-accent-light)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-2xl">
+                  Curated · {entries.length} Titles
+                </span>
               </div>
-              <h2
-                className="font-display uppercase tracking-[0.065em] text-[var(--hof-text)]"
-                style={{ fontSize: "var(--hof-step-3)", lineHeight: "var(--hof-leading-tight)" }}
-              >
-                {showcaseSort === "rating"
-                  ? "Highest Rated"
-                  : showcaseSort === "newest"
-                    ? "Recently Added"
-                    : "By Release Year"}
-              </h2>
               <p
                 className="text-[var(--hof-muted)]"
                 style={{ fontSize: "var(--hof-step--1)", lineHeight: "var(--hof-leading-body)" }}
@@ -232,12 +238,22 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
         <div className="mb-12 flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--hof-border-subtle)] pb-4">
           <div>
-            <h2
-              className="font-display uppercase tracking-[0.065em] text-[var(--hof-text)]"
-              style={{ fontSize: "var(--hof-step-3)", lineHeight: "var(--hof-leading-tight)" }}
-            >
-              Collections
-            </h2>
+            <div className="flex flex-wrap items-baseline gap-3">
+              <h2
+                className="font-display uppercase tracking-[0.065em] text-[#f7f5ee]"
+                style={{
+                  fontSize: "clamp(2rem, 4.4vw, 3.35rem)",
+                  lineHeight: 1,
+                  textShadow:
+                    "0 4px 0 rgba(0,0,0,0.9), 0 12px 28px rgba(0,0,0,0.65)",
+                }}
+              >
+                Collections
+              </h2>
+              <span className="font-script -rotate-4 text-xl leading-none text-[var(--hof-accent-light)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-2xl">
+                {categories.length} Shelves
+              </span>
+            </div>
             <p
               className="mt-1.5 text-[var(--hof-muted)]"
               style={{ fontSize: "var(--hof-step--1)", lineHeight: "var(--hof-leading-body)" }}
