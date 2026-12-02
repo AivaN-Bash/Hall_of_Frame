@@ -459,8 +459,8 @@ export default function HelixRibbonHero({
       const headerBand = mobile ? 50 : 64;
       const botPad = mobile ? 18 : 22;
       const capRow = mobile ? 26 : 36;
-      // On mobile, give cards slightly more vertical room so the top bar never squishes the 3:2 poster
-      const cardAspect = mobile ? 1.18 : 1.46;
+      // On mobile, give cards slightly more vertical room so the bolder header strip never squishes the 3:2 poster
+      const cardAspect = mobile ? 1.14 : 1.40;
 
       // Align desktop max grid width with Navbar's max-w-6xl (1152px) for true visual harmony
       const maxGridW = mobile ? W - 2 * g : Math.min(W - 2 * g, 1152);
@@ -835,35 +835,31 @@ export default function HelixRibbonHero({
                       : "inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 36px -12px rgba(0,0,0,0.84)",
                   }}
                 >
-                  {/* Refined Apple Dark-Glass Telemetry Header — compact on mobile so poster stays lush 3:2 */}
-                  <div className="flex shrink-0 items-center justify-between gap-1 border-b border-white/[0.08] bg-[#0c1014]/96 px-2 py-1 sm:gap-1.5 sm:px-3 sm:py-2">
-                    <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                  {/* Poster-Grade High-Contrast Editorial Header — bold & readable on mobile & desktop */}
+                  <div className="flex shrink-0 items-center justify-between gap-1.5 border-b border-white/12 bg-[#0d1217] px-2 py-1.5 sm:gap-2 sm:px-3.5 sm:py-2.5">
+                    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                       <span
-                        className="inline-flex items-center whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[9.5px] font-bold uppercase leading-none tracking-[0.05em] tabular-nums sm:px-2 sm:text-[11px]"
-                        style={{
-                          borderColor: `color-mix(in srgb, ${slateAccent} 50%, transparent)`,
-                          backgroundColor: `color-mix(in srgb, ${slateAccent} 16%, rgba(255,255,255,0.03))`,
-                          color: slateAccent,
-                        }}
+                        className="inline-flex -rotate-2 items-center whitespace-nowrap rounded-md border border-[#090c0e]/70 px-1.5 py-0.5 font-display text-[12px] uppercase leading-none tracking-[0.06em] text-[#090c0e] shadow-[2px_2px_0_rgba(0,0,0,0.65)] sm:px-2.5 sm:py-1 sm:text-[14px]"
+                        style={{ backgroundColor: slateAccent }}
                       >
                         #{reelNum}
                       </span>
                       {pr.tier && (
-                        <span className="inline-flex items-center whitespace-nowrap text-[9.5px] font-semibold uppercase leading-none tracking-[0.06em] text-[var(--hof-muted)] sm:text-[10.5px]">
+                        <span className="inline-flex items-center whitespace-nowrap rounded-md border border-white/20 bg-white/10 px-1.5 py-0.5 text-[10px] font-extrabold uppercase leading-none tracking-[0.06em] text-[#f5f3ec] sm:px-2 sm:py-1 sm:text-[11.5px]">
                           {pr.tier}
-                          <span className="hidden sm:inline">&nbsp;Tier</span>
+                          <span className="hidden sm:inline">&nbsp;TIER</span>
                         </span>
                       )}
                     </div>
-                    <div className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[10px] font-semibold tabular-nums text-[var(--hof-text)] sm:gap-1.5 sm:text-[11.5px]">
+                    <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap tabular-nums">
                       {pr.rating != null && (
-                        <span className="inline-flex items-center gap-0.5 font-bold">
+                        <span className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-white sm:text-[14.5px]">
                           <span style={{ color: slateAccent }}>★</span>
                           <span>{pr.rating.toFixed(1)}</span>
                         </span>
                       )}
                       {pr.meta && (
-                        <span className="hidden truncate font-medium text-[var(--hof-muted)] sm:inline">
+                        <span className="hidden truncate text-[12px] font-semibold text-[#cbc8be] sm:inline">
                           {pr.rating != null ? "· " : ""}
                           {pr.meta}
                         </span>

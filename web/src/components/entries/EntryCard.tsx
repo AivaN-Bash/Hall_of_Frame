@@ -40,33 +40,30 @@ export function EntryCard({ entry, index = 0 }: EntryCardProps) {
             : ""
         }`}
       >
-        {/* Top Telemetry Strip (strictly single-line on mobile & desktop) */}
-        <div className="flex items-center justify-between gap-1.5 border-b border-white/[0.08] bg-[#0c1014]/95 px-2.5 py-2 sm:px-3">
-          <div className="flex shrink-0 items-center gap-1.5">
+        {/* Poster-Grade High-Contrast Header Strip (readable on mobile & desktop) */}
+        <div className="flex items-center justify-between gap-1.5 border-b border-white/12 bg-[#0d1217] px-2.5 py-2 sm:px-3.5 sm:py-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <span
-              className="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-[0.06em] tabular-nums sm:text-[11px]"
-              style={{
-                borderColor: `color-mix(in srgb, ${accent} 50%, transparent)`,
-                backgroundColor: `color-mix(in srgb, ${accent} 16%, rgba(255,255,255,0.03))`,
-                color: accent,
-              }}
+              className="inline-flex -rotate-2 items-center whitespace-nowrap rounded-md border border-[#090c0e]/70 px-1.5 py-0.5 font-display text-[12px] uppercase leading-none tracking-[0.06em] text-[#090c0e] shadow-[2px_2px_0_rgba(0,0,0,0.65)] sm:px-2.5 sm:py-1 sm:text-[14px]"
+              style={{ backgroundColor: accent }}
             >
               #{reelNum}
             </span>
-            <span className="inline-flex items-center whitespace-nowrap text-[10px] font-semibold uppercase leading-none tracking-[0.08em] text-[var(--hof-muted)] sm:text-[10.5px]">
+            <span className="inline-flex items-center whitespace-nowrap rounded-md border border-white/20 bg-white/10 px-1.5 py-0.5 text-[10px] font-extrabold uppercase leading-none tracking-[0.06em] text-[#f5f3ec] sm:px-2 sm:py-1 sm:text-[11.5px]">
               {entry.tier}
+              <span className="hidden sm:inline">&nbsp;TIER</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold tabular-nums text-[var(--hof-text)] sm:text-[11.5px]">
+          <div className="flex items-center gap-1.5 whitespace-nowrap tabular-nums">
             {entry.rating != null && (
-              <span className="inline-flex items-center gap-0.5 font-bold">
+              <span className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-white sm:text-[14.5px]">
                 <span style={{ color: accent }}>★</span>
                 <span>{entry.rating.toFixed(1)}</span>
               </span>
             )}
             {entry.releaseYear && (
-              <span className="font-medium text-[var(--hof-muted)]">
+              <span className="hidden text-[12px] font-semibold text-[#cbc8be] sm:inline">
                 {entry.rating != null ? "· " : ""}
                 {entry.releaseYear}
               </span>

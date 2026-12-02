@@ -95,7 +95,7 @@ export default function HomePage() {
           (b.rating ?? -1) - (a.rating ?? -1) || (b.releaseYear ?? 0) - (a.releaseYear ?? 0),
       );
     }
-    return list.slice(0, 8);
+    return list.slice(0, 9);
   }, [entries, showcaseSort]);
 
   if (loading || siteLoading) {
@@ -226,7 +226,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
             {showcaseEntries.map((entry, idx) => (
               <EntryCard key={entry.id} entry={entry} index={idx} />
             ))}
