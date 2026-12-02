@@ -95,7 +95,7 @@ export default function HomePage() {
           (b.rating ?? -1) - (a.rating ?? -1) || (b.releaseYear ?? 0) - (a.releaseYear ?? 0),
       );
     }
-    return list.slice(0, 9);
+    return list.slice(0, 6);
   }, [entries, showcaseSort]);
 
   if (loading || siteLoading) {
