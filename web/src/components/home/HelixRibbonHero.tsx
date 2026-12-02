@@ -158,9 +158,9 @@ const CSS = [
   ".hrh-root img{max-width:none;display:block}",
   ".hrh-stage{position:sticky;top:var(--hrh-nav-h);overflow:hidden;color:var(--hrh-fg);background:radial-gradient(ellipse 74% 58% at 50% 42%,rgba(224,168,46,0.13) 0%,rgba(56,189,248,0.045) 40%,transparent 72%),var(--hrh-bg);--hrh-g:clamp(16px,2.2vw,32px);font-family:'Inter Tight',ui-sans-serif,system-ui,sans-serif}",
   ".hrh-grain{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.055;background-image:radial-gradient(rgba(255,255,255,0.85) 0.7px,transparent 0.7px);background-size:4px 4px;mix-blend-mode:overlay}",
-  ".hrh-topmeta{position:absolute;left:50%;top:clamp(16px,2.4vw,28px);transform:translateX(-50%);z-index:4;width:min(calc(100% - 2 * var(--hrh-g)),1152px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.1);pointer-events:none}",
-  ".hrh-sticker{display:inline-flex;align-items:center;gap:6px;transform:rotate(-3deg);padding:5px 14px;border-radius:999px;background:var(--hof-accent-light);color:#090c0e;border:2px solid #090c0e;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;box-shadow:3px 3px 0 rgba(0,0,0,0.8)}",
-  ".hrh-issue{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,237,228,0.58);white-space:nowrap}",
+  ".hrh-topmeta{position:absolute;left:0;right:0;top:clamp(14px,2.2vw,26px);margin:0 auto;z-index:4;width:min(calc(100% - 2 * var(--hrh-g)),1152px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.09);pointer-events:none}",
+  ".hrh-sticker{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(224,168,46,0.14);color:var(--hof-accent-light);border:1px solid rgba(224,168,46,0.42);font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}",
+  ".hrh-issue{font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,237,228,0.52);white-space:nowrap}",
   ".hrh-view{position:absolute;inset:0;perspective-origin:50% 50%;z-index:2}",
   ".hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}",
   ".hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}",
@@ -178,13 +178,15 @@ const CSS = [
   ".hrh-nav a:hover{opacity:.7}",
   ".hrh-links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:.7em;white-space:nowrap}",
   ".hrh-links span{opacity:.75}",
-  ".hrh-foot{position:absolute;left:50%;bottom:clamp(18px,2.8vw,32px);transform:translateX(-50%);width:min(calc(100% - 2 * var(--hrh-g)),1152px);z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}",
-  ".hrh-bio{margin:0;max-width:28em;padding-left:14px;border-left:3px solid var(--hof-accent-light);font-size:clamp(13.5px,1.2vw,17px);font-weight:600;line-height:1.38;letter-spacing:-0.01em;color:#e8e5dc}",
-  ".hrh-scroll-cta{display:inline-flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;border:1.5px solid rgba(224,168,46,0.55);background:rgba(14,19,24,0.82);backdrop-filter:blur(10px);color:#f7f5ee;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:0 10px 28px -8px rgba(0,0,0,0.85),0 0 22px -6px rgba(224,168,46,0.32);transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s}",
-  ".hrh-scroll-cta:hover{transform:translateY(-2px);border-color:var(--hof-accent-light);box-shadow:0 14px 32px -8px rgba(0,0,0,0.9),0 0 28px -4px rgba(224,168,46,0.5)}",
-  ".hrh-scroll-dot{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:var(--hof-accent-light);color:#090c0e;font-size:14px;font-weight:900;animation:hrh-bounce 1.8s ease-in-out infinite}",
+  ".hrh-foot{position:absolute;left:0;right:0;bottom:clamp(18px,2.8vw,32px);margin:0 auto;width:min(calc(100% - 2 * var(--hrh-g)),1152px);z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}",
+  ".hrh-bio{margin:0;max-width:28em;padding-left:14px;border-left:2.5px solid var(--hof-accent-light);font-size:clamp(13.5px,1.2vw,16.5px);font-weight:500;line-height:1.42;letter-spacing:-0.01em;color:#d9d6cd}",
+  ".hrh-scroll-cta{display:inline-flex;align-items:center;gap:10px;padding:6px 2px;background:transparent;border:0;color:#e8e5dc;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:color .25s ease}",
+  ".hrh-scroll-cta:hover{color:var(--hof-accent-light)}",
+  ".hrh-scroll-mouse{position:relative;display:inline-flex;justify-content:center;width:18px;height:28px;border-radius:999px;border:1.5px solid rgba(255,255,255,0.38);transition:border-color .25s ease}",
+  ".hrh-scroll-cta:hover .hrh-scroll-mouse{border-color:var(--hof-accent-light)}",
+  ".hrh-scroll-wheel{width:2.5px;height:6px;margin-top:5px;border-radius:999px;background:var(--hof-accent-light);animation:hrh-wheel 1.8s cubic-bezier(.45,0,.55,1) infinite}",
   ".hrh-count{position:absolute;left:0;top:0;z-index:3;font-family:'Caveat',cursive;font-size:clamp(1.25rem,1.9vw,1.95rem);font-weight:700;line-height:1;white-space:nowrap;color:var(--hof-accent-light);transform-origin:0 50%;filter:drop-shadow(0 3px 10px rgba(0,0,0,0.85))}",
-  "@keyframes hrh-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}",
+  "@keyframes hrh-wheel{0%{transform:translateY(0);opacity:1}65%{transform:translateY(10px);opacity:0}100%{transform:translateY(0);opacity:0}}",
   ".hrh-grid-head{position:absolute;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;opacity:0;pointer-events:none}",
   ".hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}",
   ".hrh-card{position:absolute;left:0;top:0;opacity:0;color:inherit;text-decoration:none;display:block}",
@@ -200,8 +202,8 @@ const CSS = [
   "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
   "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
-  "@media (max-width:719px){.hrh-links,.hrh-issue{display:none}.hrh-cap{padding-top:7px}.hrh-foot{flex-direction:column;align-items:flex-start;gap:14px}.hrh-scroll-cta{padding:7px 9px 7px 14px;font-size:11px}}",
-  "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-cap span,.hrh-scroll-dot{animation:none}.hrh-card-img img{transition:none}}",
+  "@media (max-width:719px){.hrh-links,.hrh-issue{display:none}.hrh-cap{padding-top:7px}.hrh-foot{flex-direction:column;align-items:flex-start;gap:14px}}",
+  "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-cap span,.hrh-scroll-wheel{animation:none}.hrh-card-img img{transition:none}}",
 ].join("\n");
 
 const px = (v: number) => v.toFixed(2) + "px";
@@ -530,10 +532,10 @@ export default function HelixRibbonHero({
       const bioT = calm ? 1 - out : seg(p, PHASE.bio[0], PHASE.bio[1]);
       foot.style.opacity = String(1 - bioT);
       foot.style.pointerEvents = bioT < 0.5 ? "auto" : "none";
-      foot.style.transform = "translateX(-50%) translateY(" + px(bioT * 36) + ")";
+      foot.style.transform = "translateY(" + px(bioT * 36) + ")";
       if (heroTop) {
         heroTop.style.opacity = String(1 - bioT);
-        heroTop.style.transform = "translateX(-50%) translateY(" + px(-bioT * 24) + ")";
+        heroTop.style.transform = "translateY(" + px(-bioT * 24) + ")";
       }
       const cT = calm ? 1 - out : seg(p, PHASE.split[0], PHASE.split[0] + 0.08);
       countEl.style.opacity = String(1 - cT);
@@ -962,9 +964,9 @@ export default function HelixRibbonHero({
             className="hrh-scroll-cta hrh-fade"
             aria-label={scrollHint}
           >
-            <span>Scroll to Enter Reel</span>
-            <span className="hrh-scroll-dot" aria-hidden="true">
-              ↓
+            <span>Scroll to explore</span>
+            <span className="hrh-scroll-mouse" aria-hidden="true">
+              <span className="hrh-scroll-wheel" />
             </span>
           </button>
         </div>
