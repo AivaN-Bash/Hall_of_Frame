@@ -456,10 +456,11 @@ export default function HelixRibbonHero({
       const gy = mobile ? 14 : Math.round(Math.min(24, Math.max(14, H * 0.024)));
       const navEl = stage.querySelector(".hrh-nav") as HTMLElement | null;
       const navH = navEl ? navEl.offsetHeight : 0;
-      const headerBand = mobile ? 48 : 64;
+      const headerBand = mobile ? 50 : 64;
       const botPad = mobile ? 18 : 22;
-      const capRow = mobile ? 28 : 36;
-      const cardAspect = mobile ? 1.36 : 1.46;
+      const capRow = mobile ? 26 : 36;
+      // On mobile, give cards slightly more vertical room so the top bar never squishes the 3:2 poster
+      const cardAspect = mobile ? 1.18 : 1.46;
 
       // Align desktop max grid width with Navbar's max-w-6xl (1152px) for true visual harmony
       const maxGridW = mobile ? W - 2 * g : Math.min(W - 2 * g, 1152);
@@ -565,7 +566,14 @@ export default function HelixRibbonHero({
 
       const scrollY = gridScroll(p);
       const avail = H - L.top - L.bot;
-      const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.bot - L.gridH;
+      const centeredEndY = L.top + (avail - L.gridH) / 2;
+      // On tall mobile screens, cap top whitespace so the grid doesn't float way down with a void above it
+      const endY =
+        L.gridH <= avail
+          ? W < 720
+            ? Math.min(centeredEndY, L.top + 20)
+            : centeredEndY
+          : H - L.bot - L.gridH;
       const landY = L.gridH <= avail ? endY + 24 : L.top;
       const baseY = landY + (endY - landY) * scrollY;
       if (gridHead) {
@@ -574,7 +582,7 @@ export default function HelixRibbonHero({
           : easeOut(seg(p, 0.56, 0.72));
         gridHead.style.opacity = String(headT);
         gridHead.style.pointerEvents = headT > 0.75 ? "auto" : "none";
-        const headTop = Math.max(10, baseY - (W < 720 ? 38 : 48));
+        const headTop = Math.max(12, baseY - (W < 720 ? 36 : 48));
         gridHead.style.transform =
           "translate3d(0," + px(headTop + (1 - headT) * 10) + ",0)";
       }
@@ -784,10 +792,10 @@ export default function HelixRibbonHero({
         {/* Calm Apple-style floating header aligned with the 3x2 / 2x3 landed grid */}
         {tiles.length > 0 && (
           <div ref={gridHeadRef} className="hrh-grid-head" style={{ top: 0 }}>
-            <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <span className="h-2 w-2 rounded-full bg-[var(--hof-accent-light)] shadow-[0_0_10px_var(--hof-accent-light)]" />
               <span className="font-display text-lg uppercase leading-none tracking-[0.06em] text-[var(--hof-text)] sm:text-2xl">
-                Top Hits RN
+                Top Picks
               </span>
               <span className="hidden rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--hof-muted)] sm:inline-block">
                 Top {tiles.length}
@@ -795,9 +803,10 @@ export default function HelixRibbonHero({
             </div>
             <Link
               to="/collections"
-              className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--hof-text-soft)] transition-all hover:border-[var(--hof-accent-light)]/50 hover:bg-white/[0.08] hover:text-white sm:px-3.5 sm:text-[11px]"
+              className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--hof-text-soft)] transition-all hover:border-[var(--hof-accent-light)]/50 hover:bg-white/[0.08] hover:text-white sm:px-3.5 sm:text-[11px]"
             >
-              <span>All Collections</span>
+              <span className="sm:hidden">Collections</span>
+              <span className="hidden sm:inline">All Collections</span>
               <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -821,11 +830,11 @@ export default function HelixRibbonHero({
                       : "inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 36px -12px rgba(0,0,0,0.84)",
                   }}
                 >
-                  {/* Refined Apple Dark-Glass Telemetry Header — strictly single-line */}
-                  <div className="flex shrink-0 items-center justify-between gap-1.5 border-b border-white/[0.08] bg-[#0c1014]/96 px-2.5 py-1.5 sm:px-3 sm:py-2">
-                    <div className="flex shrink-0 items-center gap-1.5">
+                  {/* Refined Apple Dark-Glass Telemetry Header — compact on mobile so poster stays lush 3:2 */}
+                  <div className="flex shrink-0 items-center justify-between gap-1 border-b border-white/[0.08] bg-[#0c1014]/96 px-2 py-1 sm:gap-1.5 sm:px-3 sm:py-2">
+                    <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
                       <span
-                        className="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-[0.06em] tabular-nums sm:text-[11px]"
+                        className="inline-flex items-center whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[9.5px] font-bold uppercase leading-none tracking-[0.05em] tabular-nums sm:px-2 sm:text-[11px]"
                         style={{
                           borderColor: `color-mix(in srgb, ${slateAccent} 50%, transparent)`,
                           backgroundColor: `color-mix(in srgb, ${slateAccent} 16%, rgba(255,255,255,0.03))`,
@@ -835,13 +844,13 @@ export default function HelixRibbonHero({
                         #{reelNum}
                       </span>
                       {pr.tier && (
-                        <span className="inline-flex items-center whitespace-nowrap text-[10px] font-semibold uppercase leading-none tracking-[0.08em] text-[var(--hof-muted)] sm:text-[10.5px]">
+                        <span className="inline-flex items-center whitespace-nowrap text-[9.5px] font-semibold uppercase leading-none tracking-[0.06em] text-[var(--hof-muted)] sm:text-[10.5px]">
                           {pr.tier}
                           <span className="hidden sm:inline">&nbsp;Tier</span>
                         </span>
                       )}
                     </div>
-                    <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold tabular-nums text-[var(--hof-text)] sm:text-[11.5px]">
+                    <div className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[10px] font-semibold tabular-nums text-[var(--hof-text)] sm:gap-1.5 sm:text-[11.5px]">
                       {pr.rating != null && (
                         <span className="inline-flex items-center gap-0.5 font-bold">
                           <span style={{ color: slateAccent }}>★</span>
